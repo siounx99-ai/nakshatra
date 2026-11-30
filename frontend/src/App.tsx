@@ -139,6 +139,8 @@ export function App() {
     }
   };
   const [askRemaining, setAskRemaining] = useState<number>(() => readAskRemaining());
+  const [panchangamDate, setPanchangamDate] = useState<string>(() => getTodayIst());
+  const [panchangamLoading, setPanchangamLoading] = useState(false);
   const persistAskRemaining = (rem: number) => {
     const clamped = Math.max(0, Math.min(DAILY_ASK_LIMIT, rem));
     setAskRemaining(clamped);
@@ -214,6 +216,7 @@ export function App() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          date: panchangamDate,
           lat: activeProfile.lat,
           lon: activeProfile.lon,
           tz_offset: activeProfile.tz,
@@ -233,6 +236,49 @@ export function App() {
     } catch (err) {
       console.error('Failed to load astrology data', err);
     }
+  };
+
+  const handlePanchangamDateChange = async (nextDate: string) => {
+    if (!nextDate || !jathagam) return;
+    setPanchangamDate(nextDate);
+    setPanchangamLoading(true);
+    try {
+      const natalMap: Record<string, number> = {};
+      for (const g of jathagam.grahas) {
+        natalMap[g.key] = g.rasi_idx;
+      }
+      const pRes = await fetch(`${API_BASE}/api/panchangam`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          date: nextDate,
+          lat: profile.lat,
+          lon: profile.lon,
+          tz_offset: profile.tz,
+          lang,
+          user_rasi_idx: jathagam.rasi.idx,
+          user_nak_idx: jathagam.nakshatram.idx,
+          user_lagnam_idx: jathagam.lagnam.idx,
+          user_age: jathagam.age,
+          user_dasa: jathagam.dasa,
+          natal_grahas: natalMap,
+          birth_is_valarpirai: jathagam.birth_is_valarpirai,
+          ayanamsa: profile.ayanamsa,
+        }),
+      });
+      const pData: PanchangamResponse = await pRes.json();
+      setPanchangam(pData);
+    } catch (err) {
+      console.error('Failed to update panchangam date', err);
+    } finally {
+      setPanchangamLoading(false);
+    }
+  };
+
+  const shiftPanchangamDate = (deltaDays: number) => {
+    const [y, m, d] = panchangamDate.split('-').map(Number);
+    const dtObj = new Date(Date.UTC(y, m - 1, d + deltaDays));
+    handlePanchangamDateChange(dtObj.toISOString().slice(0, 10));
   };
 
   useEffect(() => {
@@ -923,8 +969,8 @@ export function App() {
 
             {/* Today's Panchangam Card */}
             {panchangam && (
-              <section className="cosmic-card rounded-2xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
+              <section className={`cosmic-card rounded-2xl p-4 space-y-3 transition-opacity ${panchangamLoading ? 'opacity-70' : ''}`}>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h3 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
                     <Calendar className="w-4 h-4" />
                     {t.panchangamTitle}
@@ -932,6 +978,46 @@ export function App() {
                   <span className="text-[13px] text-[var(--text-muted)]">
                     ☀ {panchangam.sunrise} · 🌇 {panchangam.sunset}
                   </span>
+                </div>
+
+                {/* Compact Date Switcher */}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => shiftPanchangamDate(-1)}
+                      disabled={panchangamLoading}
+                      aria-label="Previous day"
+                      className="px-2.5 py-1 rounded-lg cosmic-card-alt border border-[var(--border-gold)] font-bold hover:bg-[#D4AF37]/15"
+                    >
+                      ‹
+                    </button>
+                    <input
+                      type="date"
+                      value={panchangamDate}
+                      onChange={(e) => handlePanchangamDateChange(e.target.value)}
+                      disabled={panchangamLoading}
+                      className="px-2.5 py-1 rounded-lg cosmic-card-alt border border-[var(--border-gold)] text-xs font-medium outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => shiftPanchangamDate(1)}
+                      disabled={panchangamLoading}
+                      aria-label="Next day"
+                      className="px-2.5 py-1 rounded-lg cosmic-card-alt border border-[var(--border-gold)] font-bold hover:bg-[#D4AF37]/15"
+                    >
+                      ›
+                    </button>
+                  </div>
+                  {panchangamDate !== getTodayIst() && (
+                    <button
+                      type="button"
+                      onClick={() => handlePanchangamDateChange(getTodayIst())}
+                      className="px-2.5 py-1 rounded-full bg-[#D4AF37]/20 text-[var(--accent-gold)] border border-[#D4AF37]/40 text-[11px] font-semibold"
+                    >
+                      {lang === 'ta' ? 'இன்று' : 'Today'}
+                    </button>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 text-xs">
