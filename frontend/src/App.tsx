@@ -247,25 +247,28 @@ export function App() {
       for (const g of jathagam.grahas) {
         natalMap[g.key] = g.rasi_idx;
       }
-      const pRes = await fetch(`${API_BASE}/api/panchangam`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date: nextDate,
-          lat: profile.lat,
-          lon: profile.lon,
-          tz_offset: profile.tz,
-          lang,
-          user_rasi_idx: jathagam.rasi.idx,
-          user_nak_idx: jathagam.nakshatram.idx,
-          user_lagnam_idx: jathagam.lagnam.idx,
-          user_age: jathagam.age,
-          user_dasa: jathagam.dasa,
-          natal_grahas: natalMap,
-          birth_is_valarpirai: jathagam.birth_is_valarpirai,
-          ayanamsa: profile.ayanamsa,
+      const [pRes] = await Promise.all([
+        fetch(`${API_BASE}/api/panchangam`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            date: nextDate,
+            lat: profile.lat,
+            lon: profile.lon,
+            tz_offset: profile.tz,
+            lang,
+            user_rasi_idx: jathagam.rasi.idx,
+            user_nak_idx: jathagam.nakshatram.idx,
+            user_lagnam_idx: jathagam.lagnam.idx,
+            user_age: jathagam.age,
+            user_dasa: jathagam.dasa,
+            natal_grahas: natalMap,
+            birth_is_valarpirai: jathagam.birth_is_valarpirai,
+            ayanamsa: profile.ayanamsa,
+          }),
         }),
-      });
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ]);
       const pData: PanchangamResponse = await pRes.json();
       setPanchangam(pData);
     } catch (err) {
@@ -1020,26 +1023,42 @@ export function App() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                    <p className="text-[13px] text-emerald-400 font-semibold">{t.nallaNeram}</p>
-                    <p className="font-bold mt-0.5">{panchangam.nalla_neram}</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/30">
-                    <p className="text-[13px] text-orange-400 font-semibold">{t.rahuKalam}</p>
-                    <p className="font-bold mt-0.5">{panchangam.rahu_kalam}</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl cosmic-card-alt">
-                    <p className="text-[13px] text-[var(--text-muted)]">{t.yemagandam}</p>
-                    <p className="font-semibold mt-0.5">{panchangam.yemagandam}</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl cosmic-card-alt">
-                    <p className="text-[13px] text-[var(--text-muted)]">{t.todayStar}</p>
-                    <p className="font-semibold mt-0.5">
-                      {panchangam.nakshatram.name} (P{panchangam.nakshatram.pada})
+                {panchangamLoading ? (
+                  <div className="py-7 flex flex-col items-center justify-center gap-2.5 text-center rounded-xl cosmic-card-alt border border-[var(--border-gold)]">
+                    <div className="relative w-12 h-12 flex items-center justify-center">
+                      <div className="absolute inset-0 rounded-full bg-[#D4AF37]/15 blur-md animate-pulse" />
+                      <JothidamEmblem variant="mandala" className="w-12 h-12 animate-spin-slow text-[#D4AF37]" />
+                    </div>
+                    <p className="text-xs font-semibold text-[var(--accent-gold)] animate-pulse">
+                      {lang === 'ta'
+                        ? `${panchangamDate} பஞ்சாங்கம் கணிக்கப்படுகிறது...`
+                        : lang === 'en'
+                        ? `Calculating Panchangam for ${panchangamDate}...`
+                        : `${panchangamDate} Panchangam calculate aagudhu...`}
                     </p>
                   </div>
-                </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                      <p className="text-[13px] text-emerald-400 font-semibold">{t.nallaNeram}</p>
+                      <p className="font-bold mt-0.5">{panchangam.nalla_neram}</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/30">
+                      <p className="text-[13px] text-orange-400 font-semibold">{t.rahuKalam}</p>
+                      <p className="font-bold mt-0.5">{panchangam.rahu_kalam}</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl cosmic-card-alt">
+                      <p className="text-[13px] text-[var(--text-muted)]">{t.yemagandam}</p>
+                      <p className="font-semibold mt-0.5">{panchangam.yemagandam}</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl cosmic-card-alt">
+                      <p className="text-[13px] text-[var(--text-muted)]">{t.todayStar}</p>
+                      <p className="font-semibold mt-0.5">
+                        {panchangam.nakshatram.name} (P{panchangam.nakshatram.pada})
+                      </p>
+                    </div>
+                  </div>
+                )}
               </section>
             )}
 
