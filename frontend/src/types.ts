@@ -156,6 +156,7 @@ export interface PanchangamResponse {
   is_valarpirai: boolean;
   chandrashtamam_rasi: { idx: number; name: string };
   is_user_chandrashtamam: boolean;
+  daily_grahas?: GrahaItem[];
   pancha_patchi: {
     bird: { idx: number; emoji: string; name: string };
     paksham: string;

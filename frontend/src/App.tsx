@@ -1062,6 +1062,27 @@ export function App() {
               </section>
             )}
 
+            {/* Daily Planetary Positions (4x4 South Indian Gocharam Chart) */}
+            {panchangam?.daily_grahas && (
+              <section className="cosmic-card rounded-2xl p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[var(--accent-gold)]">
+                    {lang === 'ta'
+                      ? 'இன்றைய கிரக நிலை (4×4 கோசாரம்)'
+                      : lang === 'en'
+                      ? "Today's Planetary Positions (4×4)"
+                      : 'Inraiya Graha Nilai (4×4 Gocharam)'}
+                  </h3>
+                  <span className="text-[11px] text-[var(--text-muted)]">{panchangam.date}</span>
+                </div>
+                <SouthIndianChart
+                  grahas={panchangam.daily_grahas}
+                  mode="rasi"
+                  centerTitle={lang === 'ta' ? 'கோசாரம்' : 'Gocharam'}
+                />
+              </section>
+            )}
+
             {/* Precision Customized Personal Palan + WhatsApp Share */}
             {panchangam && (
               <section className="cosmic-card rounded-2xl p-4 space-y-3">

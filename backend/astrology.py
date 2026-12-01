@@ -306,6 +306,37 @@ TARA_BALAM = {
 }
 
 
+def _build_graha_entry(
+    key: str,
+    deg: float,
+    retro: bool = False,
+    lang: str = "ta",
+    force_rasi: Optional[int] = None,
+    force_nak: Optional[int] = None,
+) -> Dict[str, Any]:
+    nak_span = 360.0 / 27.0
+    r_idx = force_rasi if force_rasi is not None else int(deg // 30.0) % 12
+    deg_in_rasi = deg % 30.0
+    n_idx = force_nak if force_nak is not None else int(deg // nak_span) % 27
+    pada = int((deg % nak_span) // (nak_span / 4.0)) + 1
+    d9_idx = _navamsam_rasi(deg)
+    gl = GRAHA_LABELS[key]
+    return {
+        "key": key,
+        "short": gl.get(lang, gl["en"]),
+        "name": gl.get(f"full_{lang}", gl["full_en"]),
+        "degree": round(deg_in_rasi, 2),
+        "rasi_idx": r_idx,
+        "rasi_name": RASIS[r_idx].get(lang, RASIS[r_idx]["en"]),
+        "navamsam_idx": d9_idx,
+        "navamsam_name": RASIS[d9_idx].get(lang, RASIS[d9_idx]["en"]),
+        "nakshatram_idx": n_idx,
+        "nakshatram_name": NAKSHATRAMS[n_idx].get(lang, NAKSHATRAMS[n_idx]["en"]),
+        "pada": pada,
+        "retrograde": retro,
+    }
+
+
 def calculate_panchangam(
     date_str: Optional[str] = None,
     lat: float = 13.0827,
@@ -575,6 +606,18 @@ def calculate_panchangam(
             "daily_details": daily_details,
         }
 
+    # Daily Planetary Positions (Gocharam — all 9 planets at now_jd)
+    daily_grahas: List[Dict[str, Any]] = []
+    daily_rahu_deg = 0.0
+    for pname, pid in PLANETS:
+        p_res = swe.calc_ut(now_jd, pid, swe.FLG_SIDEREAL | swe.FLG_SPEED)[0]
+        p_lon = p_res[0] % 360.0
+        p_retro = p_res[3] < 0 and pname != "Rahu"
+        if pname == "Rahu":
+            daily_rahu_deg = p_lon
+        daily_grahas.append(_build_graha_entry(pname, p_lon, p_retro, lang=lang))
+    daily_grahas.append(_build_graha_entry("Ketu", (daily_rahu_deg + 180.0) % 360.0, True, lang=lang))
+
     return {
         "date": date_str,
         "sunrise": _jd_to_local_str(sunrise_jd, tz_offset),
@@ -603,6 +646,7 @@ def calculate_panchangam(
         "pancha_patchi": pancha_patchi,
         "personal_palan": personal_palan,
         "rasi_palan": rasi_palan,
+        "daily_grahas": daily_grahas,
     }
 
 
@@ -672,29 +716,9 @@ def calculate_jathagam(
     asc_rasi_idx = override_lagnam_idx if override_lagnam_idx is not None else int(asc_deg // 30.0) % 12
 
     grahas: List[Dict[str, Any]] = []
-    nak_span = 360.0 / 27.0
 
     def build_entry(key: str, deg: float, retro: bool = False, force_rasi: Optional[int] = None, force_nak: Optional[int] = None) -> Dict[str, Any]:
-        r_idx = force_rasi if force_rasi is not None else int(deg // 30.0) % 12
-        deg_in_rasi = deg % 30.0
-        n_idx = force_nak if force_nak is not None else int(deg // nak_span) % 27
-        pada = int((deg % nak_span) // (nak_span / 4.0)) + 1
-        d9_idx = _navamsam_rasi(deg)
-        gl = GRAHA_LABELS[key]
-        return {
-            "key": key,
-            "short": gl.get(lang, gl["en"]),
-            "name": gl.get(f"full_{lang}", gl["full_en"]),
-            "degree": round(deg_in_rasi, 2),
-            "rasi_idx": r_idx,
-            "rasi_name": RASIS[r_idx].get(lang, RASIS[r_idx]["en"]),
-            "navamsam_idx": d9_idx,
-            "navamsam_name": RASIS[d9_idx].get(lang, RASIS[d9_idx]["en"]),
-            "nakshatram_idx": n_idx,
-            "nakshatram_name": NAKSHATRAMS[n_idx].get(lang, NAKSHATRAMS[n_idx]["en"]),
-            "pada": pada,
-            "retrograde": retro,
-        }
+        return _build_graha_entry(key, deg, retro, lang=lang, force_rasi=force_rasi, force_nak=force_nak)
 
     grahas.append(build_entry("Ascendant", asc_deg, False, force_rasi=asc_rasi_idx))
 
