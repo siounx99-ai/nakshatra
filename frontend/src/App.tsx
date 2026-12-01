@@ -16,6 +16,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { initAndShowBannerAd } from './admob';
 import { JothidamEmblem } from './components/JothidamEmblem';
 import { SouthIndianChart } from './components/SouthIndianChart';
 import { UI_COPY } from './i18n';
@@ -287,6 +288,7 @@ export function App() {
   useEffect(() => {
     if (isOnboarded) {
       fetchCoreData(profile, lang);
+      initAndShowBannerAd();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang, isOnboarded]);
@@ -564,7 +566,7 @@ export function App() {
   const activeRasiPalan = panchangam?.rasi_palan.find((r) => r.idx === selectedRasiIdx);
 
   return (
-    <div className="min-h-screen pb-24 max-w-lg mx-auto relative">
+    <div className="min-h-screen pb-36 max-w-lg mx-auto relative">
       {/* 4-Second Cosmic Mandala Splash Screen */}
       {showSplash && (
         <div

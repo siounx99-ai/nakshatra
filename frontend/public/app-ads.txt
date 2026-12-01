@@ -1,0 +1,2 @@
+# Replace with your Google AdMob publisher line before Play Store production release:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
