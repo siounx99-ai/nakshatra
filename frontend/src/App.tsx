@@ -1483,8 +1483,11 @@ export function App() {
                   </div>
                 </section>
 
-                {/* Ask Jothidar AI — enabled only for authorized chart ID 2063-5531 */}
-                {jathagam.code?.replace(/-/g, '') === '20635531' && (
+                {/* Ask Jothidar AI — enabled only for authorized chart ID 2063-5531 or Rajan (15/08/1982 22:30) */}
+                {(jathagam.code?.replace(/-/g, '') === '20635531' ||
+                  (jathagam.name.trim().toLowerCase() === 'rajan' &&
+                    jathagam.dob === '1982-08-15' &&
+                    jathagam.tob === '22:30')) && (
                   <section className="cosmic-card rounded-2xl p-4 space-y-3">
                     <h2 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
                       <Compass className="w-4 h-4" />
