@@ -338,6 +338,12 @@ async def api_ask_jothidar(req: AskJothidarRequest, request: Request):
     if chart_code not in ALLOWED_ASK_CODES and not is_rajan_profile:
         raise HTTPException(status_code=403, detail="Ask Jothidar is currently enabled only for authorized test IDs.")
 
+    # Unlimited questions for Rajan (1982-08-15 22:30) and authorized test codes
+    if is_rajan_profile or chart_code in ALLOWED_ASK_CODES:
+        res = await ask_personal_jothidar(req.question, req.chart, req.panchangam, lang=req.lang)
+        res["unlimited"] = True
+        return res
+
     today = _today_ist_str()
     # Keep only today's bucket (no carry-forward across days)
     if list(_DAILY_ASK_USAGE.keys()) != [today]:

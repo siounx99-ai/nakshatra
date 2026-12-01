@@ -139,7 +139,7 @@ export function App() {
       return DAILY_ASK_LIMIT;
     }
   };
-  const [askRemaining, setAskRemaining] = useState<number>(() => readAskRemaining());
+  const [, setAskRemaining] = useState<number>(() => readAskRemaining());
   const [panchangamDate, setPanchangamDate] = useState<string>(() => getTodayIst());
   const [panchangamLoading, setPanchangamLoading] = useState(false);
   const persistAskRemaining = (rem: number) => {
@@ -423,8 +423,13 @@ export function App() {
   const handleAskJothidar = async (customQ?: string) => {
     const q = (customQ ?? chatInput).trim();
     if (!q || chatLoading) return;
+    const isVipAsk =
+      jathagam?.code?.replace(/-/g, '') === '20635531' ||
+      (jathagam?.name.trim().toLowerCase() === 'rajan' &&
+        jathagam?.dob === '1982-08-15' &&
+        jathagam?.tob === '22:30');
     const currentRem = readAskRemaining();
-    if (currentRem <= 0) {
+    if (!isVipAsk && currentRem <= 0) {
       setAskRemaining(0);
       const limitMsg =
         lang === 'ta'
@@ -1498,7 +1503,7 @@ export function App() {
                       {quickQuestions[lang].map((q) => (
                         <button
                           key={q}
-                          disabled={askRemaining <= 0 || chatLoading}
+                          disabled={chatLoading}
                           onClick={() => handleAskJothidar(q)}
                           className="text-[13px] px-2.5 py-1.5 rounded-full cosmic-card-alt text-[var(--accent-gold)] border border-[var(--border-gold)] hover:bg-[#D4AF37]/15 text-left disabled:opacity-50"
                         >
@@ -1508,12 +1513,12 @@ export function App() {
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] px-1">
-                      <span className={askRemaining > 0 ? 'text-[var(--text-muted)]' : 'text-amber-400 font-semibold'}>
+                      <span className="text-emerald-400 font-semibold">
                         {lang === 'ta'
-                          ? `இன்று மீதம்: ${askRemaining} / ${DAILY_ASK_LIMIT} கேள்விகள் (தினமும் புதுப்பிக்கப்படும்)`
+                          ? '✨ வரம்பற்ற கேள்விகள் (Unlimited Enabled)'
                           : lang === 'en'
-                          ? `Today's limit: ${askRemaining} / ${DAILY_ASK_LIMIT} left (resets daily, no carry-forward)`
-                          : `Innaikku meedham: ${askRemaining} / ${DAILY_ASK_LIMIT} kelvigal (daily reset, no carry-forward)`}
+                          ? '✨ Unlimited Questions Enabled'
+                          : '✨ Unlimited Questions Enabled'}
                       </span>
                     </div>
 
@@ -1540,23 +1545,15 @@ export function App() {
 
                     <div className="flex gap-2">
                       <input
-                        disabled={askRemaining <= 0 || chatLoading}
+                        disabled={chatLoading}
                         value={chatInput}
                         onChange={(e) => setChatInput(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleAskJothidar()}
-                        placeholder={
-                          askRemaining <= 0
-                            ? lang === 'ta'
-                              ? 'இன்றைய 3 கேள்விகள் முடிந்தன — நாளை கேளுங்கள்'
-                              : lang === 'en'
-                              ? 'Daily limit reached — resets tomorrow'
-                              : 'Innaikku 3 kelvigal mudinjiduchu — naalaikku kelunga'
-                            : t.askPlaceholder
-                        }
+                        placeholder={t.askPlaceholder}
                         className="flex-1 px-3 py-2.5 rounded-xl cosmic-card-alt text-xs outline-none disabled:opacity-50"
                       />
                       <button
-                        disabled={askRemaining <= 0 || chatLoading}
+                        disabled={chatLoading}
                         onClick={() => handleAskJothidar()}
                         className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] text-[#0B0F19] font-bold text-xs flex items-center gap-1 disabled:opacity-50"
                       >
