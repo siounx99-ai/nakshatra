@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  Bell,
+  BellOff,
   Calendar,
   CheckCircle2,
   Compass,
@@ -17,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { initAndShowBannerAd } from './admob';
+import { scheduleDailyJothidamAlerts } from './notifications';
 import { JothidamEmblem } from './components/JothidamEmblem';
 import { SouthIndianChart } from './components/SouthIndianChart';
 import { UI_COPY } from './i18n';
@@ -142,6 +145,14 @@ export function App() {
   const [, setAskRemaining] = useState<number>(() => readAskRemaining());
   const [panchangamDate, setPanchangamDate] = useState<string>(() => getTodayIst());
   const [panchangamLoading, setPanchangamLoading] = useState(false);
+  const [alertsEnabled, setAlertsEnabled] = useState<boolean>(() => localStorage.getItem('nk_alerts_enabled') !== '0');
+
+  useEffect(() => {
+    localStorage.setItem('nk_alerts_enabled', alertsEnabled ? '1' : '0');
+    if (isOnboarded && panchangam) {
+      scheduleDailyJothidamAlerts(panchangam, lang, alertsEnabled);
+    }
+  }, [alertsEnabled, isOnboarded, panchangam, lang]);
   const persistAskRemaining = (rem: number) => {
     const clamped = Math.max(0, Math.min(DAILY_ASK_LIMIT, rem));
     setAskRemaining(clamped);
@@ -663,6 +674,15 @@ export function App() {
                 </button>
               ))}
             </div>
+
+            {/* Daily Alerts Toggle (Morning + Arasu + Saavu) */}
+            <button
+              onClick={() => setAlertsEnabled(!alertsEnabled)}
+              className={`p-1.5 rounded-lg cosmic-card ${alertsEnabled ? 'text-[var(--accent-gold)]' : 'text-[var(--text-muted)]'}`}
+              title={alertsEnabled ? 'Daily Alerts ON (Morning, Arasu, Saavu)' : 'Daily Alerts OFF'}
+            >
+              {alertsEnabled ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
+            </button>
 
             {/* Theme Toggle */}
             <button
