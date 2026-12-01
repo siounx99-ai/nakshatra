@@ -742,8 +742,19 @@ def calculate_jathagam(
     mars_house = ((mars_rasi_idx - asc_entry["rasi_idx"]) % 12) + 1
     sevvai_dosham = mars_house in (2, 4, 7, 8, 12)
 
-    rare_yogas = scan_rare_yogas(asc_entry["rasi_idx"], grahas, dasa_info, RASIS, lang)
-    nakshatra_dna = compute_nakshatra_pada_dna(moon_entry["nakshatram_idx"], moon_entry["pada"], NAKSHATRAMS, lang)
+    rare_yogas = scan_rare_yogas(name, asc_entry["rasi_idx"], grahas, dasa_info, RASIS, lang)
+    nakshatra_dna = compute_nakshatra_pada_dna(
+        name=name,
+        lagnam_idx=asc_entry["rasi_idx"],
+        moon_rasi_idx=moon_entry["rasi_idx"],
+        nak_idx=moon_entry["nakshatram_idx"],
+        pada=moon_entry["pada"],
+        grahas=grahas,
+        dasa_info=dasa_info,
+        nakshatrams_data=NAKSHATRAMS,
+        rasis_data=RASIS,
+        lang=lang,
+    )
 
     return {
         "name": name,

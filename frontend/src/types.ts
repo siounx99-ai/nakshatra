@@ -104,6 +104,7 @@ export interface JathagamResponse {
     yogas: {
       unlocked_count: number;
       total_count: number;
+      overall_narrative?: string;
       items: {
         key: string;
         name: string;
@@ -115,9 +116,11 @@ export interface JathagamResponse {
     nakshatra_dna: {
       title: string;
       lord: string;
+      personal_intro?: string;
       hidden_strength: string;
       blind_spot: string;
       money_dna: string;
+      dasa_connection?: string;
     };
   };
   sevvai_dosham: boolean;

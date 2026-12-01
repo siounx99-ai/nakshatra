@@ -1763,43 +1763,53 @@ export function App() {
                     {lang === 'ta'
                       ? 'உங்கள் ஜாதக ரகசிய யோகங்கள்'
                       : lang === 'en'
-                      ? 'Hidden Rare Yogas Scanner'
-                      : 'Unga Jathaga Secret Yogas'}
+                      ? 'Your Personal Yoga Analysis'
+                      : 'Unga Personal Yoga Analysis'}
                   </h2>
                   <span className="px-2.5 py-0.5 rounded-full bg-[#D4AF37]/20 text-[var(--accent-gold)] border border-[#D4AF37]/40 text-xs font-bold">
                     {jathagam.explore.yogas.unlocked_count} / {jathagam.explore.yogas.total_count}
                   </span>
                 </div>
 
-                <div className="space-y-2">
-                  {jathagam.explore.yogas.items.map((y) => (
-                    <div
-                      key={y.key}
-                      className={`p-3 rounded-xl border text-xs space-y-1 ${
-                        y.unlocked
-                          ? 'bg-emerald-500/10 border-emerald-500/35'
-                          : 'cosmic-card-alt border-[var(--border-gold)] opacity-60'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold flex items-center gap-1.5">
-                          {y.unlocked ? (
+                {jathagam.explore.yogas.overall_narrative && (
+                  <p className="text-xs leading-relaxed text-[var(--text-main)]">
+                    {jathagam.explore.yogas.overall_narrative}
+                  </p>
+                )}
+
+                <div className="space-y-2.5">
+                  {jathagam.explore.yogas.items
+                    .filter((y) => y.unlocked)
+                    .map((y) => (
+                      <div
+                        key={y.key}
+                        className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-xs space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-emerald-300 flex items-center gap-1.5">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          ) : (
-                            <XCircle className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-                          )}
-                          {y.name}
-                        </span>
-                        {y.active_now && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#D4AF37] text-[#0B0F19] text-[10px] font-bold">
-                            {lang === 'ta' ? 'இப்போது இயங்குகிறது' : 'ACTIVE NOW'}
+                            {y.name}
                           </span>
-                        )}
+                          {y.active_now && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#D4AF37] text-[#0B0F19] text-[10px] font-bold shrink-0">
+                              {lang === 'ta' ? 'இப்போது இயங்குகிறது' : 'ACTIVE NOW'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[12px] leading-relaxed">{y.summary}</p>
                       </div>
-                      <p className="text-[12px] leading-relaxed text-[var(--text-muted)] pl-5">{y.summary}</p>
-                    </div>
-                  ))}
+                    ))}
                 </div>
+
+                {jathagam.explore.yogas.items.some((y) => !y.unlocked) && (
+                  <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                    {lang === 'ta' ? 'பிற சரிபார்க்கப்பட்ட யோகங்கள் (இல்லை): ' : 'Other checked Yogas (not triggered): '}
+                    {jathagam.explore.yogas.items
+                      .filter((y) => !y.unlocked)
+                      .map((y) => y.name)
+                      .join(' · ')}
+                  </p>
+                )}
 
                 <button
                   type="button"
@@ -1833,25 +1843,34 @@ export function App() {
                 </h2>
                 <p className="text-xs font-semibold text-emerald-400">{jathagam.explore.nakshatra_dna.title}</p>
 
-                <div className="space-y-2 text-xs">
-                  <div className="p-3 rounded-xl cosmic-card-alt border border-[var(--border-gold)] space-y-1">
-                    <p className="font-bold text-[var(--accent-gold)]">
-                      {lang === 'ta' ? '✨ மறைந்த பலம்' : lang === 'en' ? '✨ Hidden Strength' : '✨ Hidden Strength'}
+                {jathagam.explore.nakshatra_dna.personal_intro && (
+                  <p className="text-xs leading-relaxed">{jathagam.explore.nakshatra_dna.personal_intro}</p>
+                )}
+
+                <div className="space-y-2.5 text-xs pt-1 border-t border-[var(--border-gold)] leading-relaxed">
+                  <p>
+                    <strong className="text-[var(--accent-gold)]">
+                      {lang === 'ta' ? '✨ மறைந்த பலம்: ' : '✨ Hidden Strength: '}
+                    </strong>
+                    {jathagam.explore.nakshatra_dna.hidden_strength}
+                  </p>
+                  <p>
+                    <strong className="text-amber-400">
+                      {lang === 'ta' ? '⚠️ ஏன் தடை? (பலவீனம்): ' : lang === 'en' ? '⚠️ Blind-Spot: ' : '⚠️ Yen Thadai? (Blind-Spot): '}
+                    </strong>
+                    {jathagam.explore.nakshatra_dna.blind_spot}
+                  </p>
+                  <p>
+                    <strong className="text-emerald-400">
+                      {lang === 'ta' ? '💰 பணம் & வெற்றி வரும் வழி: ' : lang === 'en' ? '💰 Money DNA: ' : '💰 Panam & Success Path: '}
+                    </strong>
+                    {jathagam.explore.nakshatra_dna.money_dna}
+                  </p>
+                  {jathagam.explore.nakshatra_dna.dasa_connection && (
+                    <p className="text-[var(--text-muted)] pt-1 border-t border-[var(--border-gold)]">
+                      🙏 {jathagam.explore.nakshatra_dna.dasa_connection}
                     </p>
-                    <p className="leading-relaxed">{jathagam.explore.nakshatra_dna.hidden_strength}</p>
-                  </div>
-                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
-                    <p className="font-bold text-amber-400">
-                      {lang === 'ta' ? '⚠️ ஏன் தடை? (கவனிக்க வேண்டிய பலவீனம்)' : lang === 'en' ? '⚠️ Biggest Blind-Spot' : '⚠️ Yen Thadai? (Blind-Spot)'}
-                    </p>
-                    <p className="leading-relaxed">{jathagam.explore.nakshatra_dna.blind_spot}</p>
-                  </div>
-                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
-                    <p className="font-bold text-emerald-400">
-                      {lang === 'ta' ? '💰 பணம் & வெற்றி வரும் வழி' : lang === 'en' ? '💰 Best Money DNA' : '💰 Panam & Success Path'}
-                    </p>
-                    <p className="leading-relaxed">{jathagam.explore.nakshatra_dna.money_dna}</p>
-                  </div>
+                  )}
                 </div>
               </section>
             )}
