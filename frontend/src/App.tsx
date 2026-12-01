@@ -1459,6 +1459,87 @@ export function App() {
                     )}
                   </div>
                 </section>
+
+                {/* Ask Jothidar AI — enabled only for authorized chart ID 2063-5531 */}
+                {jathagam.code?.replace(/-/g, '') === '20635531' && (
+                  <section className="cosmic-card rounded-2xl p-4 space-y-3">
+                    <h2 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
+                      <Compass className="w-4 h-4" />
+                      {t.askTitle}
+                    </h2>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {quickQuestions[lang].map((q) => (
+                        <button
+                          key={q}
+                          disabled={askRemaining <= 0 || chatLoading}
+                          onClick={() => handleAskJothidar(q)}
+                          className="text-[13px] px-2.5 py-1.5 rounded-full cosmic-card-alt text-[var(--accent-gold)] border border-[var(--border-gold)] hover:bg-[#D4AF37]/15 text-left disabled:opacity-50"
+                        >
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] px-1">
+                      <span className={askRemaining > 0 ? 'text-[var(--text-muted)]' : 'text-amber-400 font-semibold'}>
+                        {lang === 'ta'
+                          ? `இன்று மீதம்: ${askRemaining} / ${DAILY_ASK_LIMIT} கேள்விகள் (தினமும் புதுப்பிக்கப்படும்)`
+                          : lang === 'en'
+                          ? `Today's limit: ${askRemaining} / ${DAILY_ASK_LIMIT} left (resets daily, no carry-forward)`
+                          : `Innaikku meedham: ${askRemaining} / ${DAILY_ASK_LIMIT} kelvigal (daily reset, no carry-forward)`}
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5 min-h-[180px] max-h-[320px] overflow-y-auto p-2 rounded-xl cosmic-card-alt">
+                      {messages.length === 0 && (
+                        <p className="text-xs text-[var(--text-muted)] text-center py-8">
+                          {`${jathagam.name} (${jathagam.rasi.name} · ${jathagam.dasa.maha} Dasa)`}
+                        </p>
+                      )}
+                      {messages.map((m, i) => (
+                        <div
+                          key={i}
+                          className={`p-3 rounded-xl text-xs leading-relaxed ${
+                            m.role === 'user'
+                              ? 'ml-8 bg-[#D4AF37] text-[#0B0F19] font-medium'
+                              : 'mr-4 cosmic-card border border-[var(--border-gold)]'
+                          }`}
+                        >
+                          {m.text}
+                        </div>
+                      ))}
+                      {chatLoading && <p className="text-xs text-[var(--accent-gold)] animate-pulse">Jothidar checking your chart...</p>}
+                    </div>
+
+                    <div className="flex gap-2">
+                      <input
+                        disabled={askRemaining <= 0 || chatLoading}
+                        value={chatInput}
+                        onChange={(e) => setChatInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleAskJothidar()}
+                        placeholder={
+                          askRemaining <= 0
+                            ? lang === 'ta'
+                              ? 'இன்றைய 3 கேள்விகள் முடிந்தன — நாளை கேளுங்கள்'
+                              : lang === 'en'
+                              ? 'Daily limit reached — resets tomorrow'
+                              : 'Innaikku 3 kelvigal mudinjiduchu — naalaikku kelunga'
+                            : t.askPlaceholder
+                        }
+                        className="flex-1 px-3 py-2.5 rounded-xl cosmic-card-alt text-xs outline-none disabled:opacity-50"
+                      />
+                      <button
+                        disabled={askRemaining <= 0 || chatLoading}
+                        onClick={() => handleAskJothidar()}
+                        className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] text-[#0B0F19] font-bold text-xs flex items-center gap-1 disabled:opacity-50"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        {t.sendBtn}
+                      </button>
+                    </div>
+                  </section>
+                )}
               </>
             )}
           </>
@@ -1673,101 +1754,123 @@ export function App() {
               )}
             </section>
 
-            <section className="cosmic-card rounded-2xl p-4 space-y-3">
-            <h2 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
-              <Compass className="w-4 h-4" />
-              {t.askTitle}
-            </h2>
-
-            {/* Quick Prompt Chips */}
-            <div className="flex flex-wrap gap-1.5">
-              {quickQuestions[lang].map((q) => (
-                <button
-                  key={q}
-                  disabled={askRemaining <= 0 || chatLoading}
-                  onClick={() => handleAskJothidar(q)}
-                  className="text-[13px] px-2.5 py-1.5 rounded-full cosmic-card-alt text-[var(--accent-gold)] border border-[var(--border-gold)] hover:bg-[#D4AF37]/15 text-left disabled:opacity-50"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between text-[11px] px-1">
-              <span className={askRemaining > 0 ? 'text-[var(--text-muted)]' : 'text-amber-400 font-semibold'}>
-                {lang === 'ta'
-                  ? `இன்று மீதம்: ${askRemaining} / ${DAILY_ASK_LIMIT} கேள்விகள் (தினமும் புதுப்பிக்கப்படும்)`
-                  : lang === 'en'
-                  ? `Today's limit: ${askRemaining} / ${DAILY_ASK_LIMIT} left (resets daily, no carry-forward)`
-                  : `Innaikku meedham: ${askRemaining} / ${DAILY_ASK_LIMIT} kelvigal (daily reset, no carry-forward)`}
-              </span>
-            </div>
-
-            {/* Chat Feed */}
-            <div className="space-y-2.5 min-h-[200px] max-h-[340px] overflow-y-auto p-2 rounded-xl cosmic-card-alt">
-              {messages.length === 0 && (
-                <p className="text-xs text-[var(--text-muted)] text-center py-8">
-                  {jathagam
-                    ? `${jathagam.name} (${jathagam.rasi.name} · ${jathagam.dasa.maha} Dasa)`
-                    : 'Ask your Personal Jothidar anything...'}
-                </p>
-              )}
-              {messages.map((m, i) => (
-                <div
-                  key={i}
-                  className={`p-3 rounded-xl text-xs leading-relaxed ${
-                    m.role === 'user'
-                      ? 'ml-8 bg-[#D4AF37] text-[#0B0F19] font-medium'
-                      : 'mr-4 cosmic-card border border-[var(--border-gold)]'
-                  }`}
-                >
-                  {m.text}
-                </div>
-              ))}
-              {chatLoading && <p className="text-xs text-[var(--accent-gold)] animate-pulse">Jothidar checking your chart...</p>}
-            </div>
-
-            <div className="flex gap-2">
-              <input
-                disabled={askRemaining <= 0 || chatLoading}
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleAskJothidar()}
-                placeholder={
-                  askRemaining <= 0
-                    ? lang === 'ta'
-                      ? 'இன்றைய 3 கேள்விகள் முடிந்தன — நாளை கேளுங்கள்'
+            {/* Explore Feature 1: Hidden Rare Yogas & Rajayoga Scanner */}
+            {jathagam?.explore?.yogas && (
+              <section className="cosmic-card rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4" />
+                    {lang === 'ta'
+                      ? 'உங்கள் ஜாதக ரகசிய யோகங்கள்'
                       : lang === 'en'
-                      ? 'Daily limit reached — resets tomorrow'
-                      : 'Innaikku 3 kelvigal mudinjiduchu — naalaikku kelunga'
-                    : t.askPlaceholder
-                }
-                className="flex-1 px-3 py-2.5 rounded-xl cosmic-card-alt text-xs outline-none disabled:opacity-50"
-              />
-              <button
-                disabled={askRemaining <= 0 || chatLoading}
-                onClick={() => handleAskJothidar()}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] text-[#0B0F19] font-bold text-xs flex items-center gap-1 disabled:opacity-50"
-              >
-                <Send className="w-3.5 h-3.5" />
-                {t.sendBtn}
-              </button>
-            </div>
+                      ? 'Hidden Rare Yogas Scanner'
+                      : 'Unga Jathaga Secret Yogas'}
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#D4AF37]/20 text-[var(--accent-gold)] border border-[#D4AF37]/40 text-xs font-bold">
+                    {jathagam.explore.yogas.unlocked_count} / {jathagam.explore.yogas.total_count}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {jathagam.explore.yogas.items.map((y) => (
+                    <div
+                      key={y.key}
+                      className={`p-3 rounded-xl border text-xs space-y-1 ${
+                        y.unlocked
+                          ? 'bg-emerald-500/10 border-emerald-500/35'
+                          : 'cosmic-card-alt border-[var(--border-gold)] opacity-60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold flex items-center gap-1.5">
+                          {y.unlocked ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          ) : (
+                            <XCircle className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
+                          )}
+                          {y.name}
+                        </span>
+                        {y.active_now && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#D4AF37] text-[#0B0F19] text-[10px] font-bold">
+                            {lang === 'ta' ? 'இப்போது இயங்குகிறது' : 'ACTIVE NOW'}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[12px] leading-relaxed text-[var(--text-muted)] pl-5">{y.summary}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const unlockedNames = jathagam.explore!.yogas.items
+                      .filter((y) => y.unlocked)
+                      .map((y) => y.name)
+                      .join(', ');
+                    shareWhatsApp(
+                      `✨ *Nakshatra Secret Yogas (${jathagam.explore!.yogas.unlocked_count}/${jathagam.explore!.yogas.total_count}):* ${unlockedNames || 'Checked my chart!'} — Check yours on https://nakshatra-plum.vercel.app`
+                    );
+                  }}
+                  className="w-full py-2 rounded-xl border border-emerald-500/40 text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  {t.shareWhatsApp}
+                </button>
+              </section>
+            )}
+
+            {/* Explore Feature 2: Nakshatra Pada Blind-Spot & Money DNA */}
+            {jathagam?.explore?.nakshatra_dna && (
+              <section className="cosmic-card rounded-2xl p-4 space-y-3">
+                <h2 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
+                  <Compass className="w-4 h-4" />
+                  {lang === 'ta'
+                    ? 'நட்சத்திர பாத ரகசியம் & பணம் வரும் வழி'
+                    : lang === 'en'
+                    ? 'Nakshatra Pada Blind-Spot & Money DNA'
+                    : 'Nakshatra Pada Blind-Spot & Money DNA'}
+                </h2>
+                <p className="text-xs font-semibold text-emerald-400">{jathagam.explore.nakshatra_dna.title}</p>
+
+                <div className="space-y-2 text-xs">
+                  <div className="p-3 rounded-xl cosmic-card-alt border border-[var(--border-gold)] space-y-1">
+                    <p className="font-bold text-[var(--accent-gold)]">
+                      {lang === 'ta' ? '✨ மறைந்த பலம்' : lang === 'en' ? '✨ Hidden Strength' : '✨ Hidden Strength'}
+                    </p>
+                    <p className="leading-relaxed">{jathagam.explore.nakshatra_dna.hidden_strength}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+                    <p className="font-bold text-amber-400">
+                      {lang === 'ta' ? '⚠️ ஏன் தடை? (கவனிக்க வேண்டிய பலவீனம்)' : lang === 'en' ? '⚠️ Biggest Blind-Spot' : '⚠️ Yen Thadai? (Blind-Spot)'}
+                    </p>
+                    <p className="leading-relaxed">{jathagam.explore.nakshatra_dna.blind_spot}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+                    <p className="font-bold text-emerald-400">
+                      {lang === 'ta' ? '💰 பணம் & வெற்றி வரும் வழி' : lang === 'en' ? '💰 Best Money DNA' : '💰 Panam & Success Path'}
+                    </p>
+                    <p className="leading-relaxed">{jathagam.explore.nakshatra_dna.money_dna}</p>
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* Temporarily hidden until Jothidar tie-up is finalized */}
             {false && (
-              <button
-                onClick={() => {
-                  setLeadDone(false);
-                  setLeadModal({ open: true, type: 'detailed_report_pdf' });
-                }}
-                className="w-full py-2.5 rounded-xl border border-emerald-500/50 text-emerald-400 font-semibold text-xs flex items-center justify-center gap-1.5"
-              >
-                <UserCheck className="w-4 h-4" />
-                {t.ctaCall}
-              </button>
+              <section className="cosmic-card rounded-2xl p-4">
+                <button
+                  onClick={() => {
+                    setLeadDone(false);
+                    setLeadModal({ open: true, type: 'detailed_report_pdf' });
+                  }}
+                  className="w-full py-2.5 rounded-xl border border-emerald-500/50 text-emerald-400 font-semibold text-xs flex items-center justify-center gap-1.5"
+                >
+                  <UserCheck className="w-4 h-4" />
+                  {t.ctaCall}
+                </button>
+              </section>
             )}
-            </section>
           </>
         )}
       </main>

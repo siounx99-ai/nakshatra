@@ -26,6 +26,7 @@ from astrology_data import (
     WEEKDAY_BIRD_OFFSET_VALAR_DAY,
     WEEKDAY_BIRD_OFFSET_VALAR_NIGHT,
 )
+from explore_insights import compute_nakshatra_pada_dna, scan_rare_yogas
 from pulipani_300 import build_human_jothidar_palangal, get_pulipani_dignity, select_pulipani_remedy
 
 AYANAMSA_MAP = {
@@ -741,6 +742,9 @@ def calculate_jathagam(
     mars_house = ((mars_rasi_idx - asc_entry["rasi_idx"]) % 12) + 1
     sevvai_dosham = mars_house in (2, 4, 7, 8, 12)
 
+    rare_yogas = scan_rare_yogas(asc_entry["rasi_idx"], grahas, dasa_info, RASIS, lang)
+    nakshatra_dna = compute_nakshatra_pada_dna(moon_entry["nakshatram_idx"], moon_entry["pada"], NAKSHATRAMS, lang)
+
     return {
         "name": name,
         "gender": gender,
@@ -771,6 +775,10 @@ def calculate_jathagam(
         },
         "pulipani_insight": pulipani_msg,
         "pulipani_palangal": pulipani_palangal,
+        "explore": {
+            "yogas": rare_yogas,
+            "nakshatra_dna": nakshatra_dna,
+        },
         "sevvai_dosham": sevvai_dosham,
         "borderline_alert": borderline_alert,
         "manual_override_applied": any(v is not None for v in (override_rasi_idx, override_nak_idx, override_lagnam_idx)),

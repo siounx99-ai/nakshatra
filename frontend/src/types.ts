@@ -100,6 +100,26 @@ export interface JathagamResponse {
     dasa_effect: string;
     pariharam: string;
   };
+  explore?: {
+    yogas: {
+      unlocked_count: number;
+      total_count: number;
+      items: {
+        key: string;
+        name: string;
+        unlocked: boolean;
+        active_now: boolean;
+        summary: string;
+      }[];
+    };
+    nakshatra_dna: {
+      title: string;
+      lord: string;
+      hidden_strength: string;
+      blind_spot: string;
+      money_dna: string;
+    };
+  };
   sevvai_dosham: boolean;
   borderline_alert: boolean;
   manual_override_applied: boolean;

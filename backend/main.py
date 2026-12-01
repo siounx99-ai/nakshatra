@@ -314,6 +314,11 @@ def api_goal_check(req: GoalCheckRequest):
 
 
 MAX_DAILY_QUESTIONS = int(os.getenv("MAX_DAILY_QUESTIONS", "3"))
+ALLOWED_ASK_CODES = {
+    c.replace("-", "").strip()
+    for c in os.getenv("ALLOWED_ASK_CODES", "20635531").split(",")
+    if c.strip()
+}
 _DAILY_ASK_USAGE: Dict[str, Dict[str, int]] = {}
 
 
@@ -323,6 +328,10 @@ def _today_ist_str() -> str:
 
 @app.post("/api/ask-jothidar")
 async def api_ask_jothidar(req: AskJothidarRequest, request: Request):
+    chart_code = str((req.chart or {}).get("code", "")).replace("-", "").strip()
+    if chart_code not in ALLOWED_ASK_CODES:
+        raise HTTPException(status_code=403, detail="Ask Jothidar is currently enabled only for authorized test IDs.")
+
     today = _today_ist_str()
     # Keep only today's bucket (no carry-forward across days)
     if list(_DAILY_ASK_USAGE.keys()) != [today]:
