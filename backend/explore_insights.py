@@ -35,18 +35,18 @@ _PLANET_NAMES: Dict[str, Dict[str, str]] = {
 }
 
 _HOUSE_THEME: Dict[int, Dict[str, str]] = {
-    1: {"ta": "சுய அடையாளம் & ஆரோக்கியம் (1-ம் வீடு)", "en": "self-identity and vitality (H1)", "tanglish": "self-identity & health (H1)"},
-    2: {"ta": "குடும்பம், பேச்சு & சேமிப்பு (2-ம் வீடு)", "en": "family, speech, and wealth (H2)", "tanglish": "family, speech & savings (H2)"},
-    3: {"ta": "முயற்சி, தைரியம் & தொடர்பு (3-ம் வீடு)", "en": "courage, skills, and communication (H3)", "tanglish": "effort, courage & communication (H3)"},
-    4: {"ta": "சுகம், வீடு, வாகனம் & தாய் (4-ம் வீடு)", "en": "home, property, and peace of mind (H4)", "tanglish": "home, property & peace (H4)"},
-    5: {"ta": "புத்தி, படைப்பாற்றல் & பூர்வ புண்ணியம் (5-ம் வீடு)", "en": "creativity, wisdom, and past-life merit (H5)", "tanglish": "wisdom, creativity & luck (H5)"},
-    6: {"ta": "உழைப்பு, சேவை & போட்டி வெற்றி (6-ம் வீடு)", "en": "service, persistence, and overcoming rivals (H6)", "tanglish": "hard work, service & winning competition (H6)"},
-    7: {"ta": "துணைவர், கூட்டாளி & பொதுத் தொடர்பு (7-ம் வீடு)", "en": "partnerships, spouse, and public dealings (H7)", "tanglish": "spouse, partnerships & clients (H7)"},
-    8: {"ta": "ஆராய்ச்சி, ஆழமான மாற்றம் & மறைந்த பலம் (8-ம் வீடு)", "en": "deep research, transformation, and hidden resilience (H8)", "tanglish": "research, deep change & hidden strength (H8)"},
-    9: {"ta": "பாக்கியம், தந்தை, வழிகாட்டல் & தர்மம் (9-ம் வீடு)", "en": "fortune, mentors, and higher purpose (H9)", "tanglish": "luck, mentors & dharma (H9)"},
-    10: {"ta": "தொழில், பதவி & சமூக மதிப்பு (10-ம் வீடு)", "en": "career, authority, and public stature (H10)", "tanglish": "career, authority & status (H10)"},
-    11: {"ta": "லாபம், நட்பு வட்டம் & விருப்ப நிறைவு (11-ம் வீடு)", "en": "gains, networks, and fulfilled ambitions (H11)", "tanglish": "gains, friends & big goals (H11)"},
-    12: {"ta": "வெளிநாடு, தனிமை & ஆன்மீக விரயம் (12-ம் வீடு)", "en": "global ties, solitude, and spiritual release (H12)", "tanglish": "abroad/remote work & inner peace (H12)"},
+    1: {"ta": "சுய அடையாளம் மற்றும் ஆரோக்கிய ஸ்தானம்", "en": "self-identity and vitality", "tanglish": "self-identity & health"},
+    2: {"ta": "குடும்பம், பேச்சு மற்றும் தன ஸ்தானம்", "en": "family, speech, and wealth", "tanglish": "family, speech & savings"},
+    3: {"ta": "முயற்சி, தைரியம் மற்றும் தொடர்பு ஸ்தானம்", "en": "courage, skills, and communication", "tanglish": "effort, courage & communication"},
+    4: {"ta": "சுகம், வீடு மற்றும் அமைதி ஸ்தானம்", "en": "home, property, and peace of mind", "tanglish": "home, property & peace"},
+    5: {"ta": "புத்தி, படைப்பாற்றல் மற்றும் பூர்வ புண்ணிய ஸ்தானம்", "en": "creativity, wisdom, and merit", "tanglish": "wisdom, creativity & luck"},
+    6: {"ta": "உழைப்பு, சேவை மற்றும் போட்டி வெற்றி ஸ்தானம்", "en": "service, persistence, and overcoming rivals", "tanglish": "hard work, service & winning competition"},
+    7: {"ta": "துணைவர், கூட்டாளி மற்றும் மக்கள் தொடர்பு ஸ்தானம்", "en": "partnerships, spouse, and public dealings", "tanglish": "spouse, partnerships & clients"},
+    8: {"ta": "ஆராய்ச்சி மற்றும் ஆழமான மாற்ற ஸ்தானம்", "en": "deep research and hidden resilience", "tanglish": "research, deep change & hidden strength"},
+    9: {"ta": "பாக்கியம், வழிகாட்டல் மற்றும் தர்ம ஸ்தானம்", "en": "fortune, mentors, and higher purpose", "tanglish": "luck, mentors & dharma"},
+    10: {"ta": "தொழில், பதவி மற்றும் கர்ம ஸ்தானம்", "en": "career, authority, and public stature", "tanglish": "career, authority & status"},
+    11: {"ta": "லாபம், நட்பு மற்றும் விருப்ப நிறைவு ஸ்தானம்", "en": "gains, networks, and fulfilled ambitions", "tanglish": "gains, friends & big goals"},
+    12: {"ta": "வெளிநாடு, தனிமை மற்றும் ஆன்மீக ஸ்தானம்", "en": "global ties, solitude, and spiritual release", "tanglish": "abroad/remote work & inner peace"},
 }
 
 _PADA_PURUSHARTHA = {
@@ -458,16 +458,16 @@ def compute_nakshatra_pada_dna(
     personal_intro = {
         "ta": (
             f"{clean_name}, நீங்கள் {lagnam_name} லக்னம், {rasi_name} ராசி, {nak_name} நட்சத்திரம் {pada_safe}-ம் பாதத்தில் பிறந்துள்ளீர்கள். "
-            f"உங்கள் நட்சத்திர அதிபதி {lord_name} ஜாதகத்தில் {lord_h}-ம் வீடான {house_ctx} இடத்தில் அமர்ந்திருப்பதால், "
-            f"உங்கள் இயல்பான சிந்தனையும் செயல்பாடும் அந்தத் துறையையே சுற்றி அமையும்."
+            f"உங்கள் நட்சத்திர அதிபதி {lord_name} ஜாதகத்தில் {lord_h}-ம் வீடான {house_ctx.replace('ஸ்தானம்', 'ஸ்தானத்தில்')} அமர்ந்திருப்பதால், "
+            f"பிறரை எதிர்பாராமல் சுய முயற்சியோடும் தெளிவான திட்டமிடலோடும் செயல்படும்போதுதான் உங்கள் திறமை முழுமையாக வெளிப்படும்."
         ),
         "en": (
             f"{clean_name}, you are born in {lagnam_name} Lagnam, {rasi_name} Rasi, {nak_name} Pada {pada_safe}. "
-            f"Your star lord {lord_name} sits in natal H{lord_h} ({house_ctx}), anchoring how you think, decide, and attract opportunities."
+            f"With your star lord {lord_name} placed in natal H{lord_h} ({house_ctx}), your true potential shines when you take direct ownership rather than waiting on others."
         ),
         "tanglish": (
             f"{clean_name}, neenga {lagnam_name} Lagnam, {rasi_name} Rasi, {nak_name} Pada {pada_safe}-la born. "
-            f"Unga star lord {lord_name} chart-la H{lord_h} ({house_ctx})-la irukkuradhala, unga main mindset & life direction adha suthi dhaan amaiyum."
+            f"Unga star lord {lord_name} H{lord_h} ({house_ctx})-la irukkuradhala, mathavangala wait pannaama direct action & clear planning edukkumbodhu dhaan unga full talent veliya varum."
         ),
     }[lang]
 
