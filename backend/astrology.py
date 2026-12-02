@@ -26,6 +26,7 @@ from astrology_data import (
     WEEKDAY_BIRD_OFFSET_VALAR_DAY,
     WEEKDAY_BIRD_OFFSET_VALAR_NIGHT,
 )
+from drishti_engine import compute_graha_drishti
 from explore_insights import compute_nakshatra_pada_dna, scan_rare_yogas
 from pulipani_300 import build_human_jothidar_palangal, get_pulipani_dignity, select_pulipani_remedy
 
@@ -897,6 +898,7 @@ def calculate_jathagam(
         },
         "pulipani_insight": pulipani_msg,
         "pulipani_palangal": pulipani_palangal,
+        "drishti": compute_graha_drishti(asc_entry["rasi_idx"], grahas, RASIS, lang),
         "explore": {
             "yogas": rare_yogas,
             "nakshatra_dna": nakshatra_dna,
@@ -1045,7 +1047,8 @@ async def ask_personal_jothidar(
             f"Bhukti: {chart.get('dasa', {}).get('bhukti')} (till {chart.get('dasa', {}).get('bhukti_end')}), "
             f"Anthar: {chart.get('dasa', {}).get('anthar')} (till {chart.get('dasa', {}).get('anthar_end')}), "
             f"Sevvai Dosham: {chart.get('sevvai_dosham')}, "
-            f"Planet Houses from Lagnam: [{graha_houses}]."
+            f"Planet Houses from Lagnam: [{graha_houses}]. "
+            f"Key Graha Drishti (Aspects): {chart.get('drishti', {}).get('ai_summary', '')}"
         )
     patchi_summary = ""
     now_ist = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30)))

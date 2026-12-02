@@ -100,6 +100,17 @@ export interface JathagamResponse {
     dasa_effect: string;
     pariharam: string;
   };
+  drishti?: {
+    highlights: {
+      planet: string;
+      from_house: string;
+      aspect: string;
+      target_house: string;
+      tone: string;
+      reading: string;
+    }[];
+    ai_summary: string;
+  };
   explore?: {
     yogas: {
       unlocked_count: number;

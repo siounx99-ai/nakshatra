@@ -1510,6 +1510,36 @@ export function App() {
                   </div>
                 </section>
 
+                {/* Graha Drishti (கிரகப் பார்வை பலன்கள்) */}
+                {jathagam.drishti?.highlights && jathagam.drishti.highlights.length > 0 && (
+                  <section className="cosmic-card rounded-2xl p-4 space-y-2.5">
+                    <h3 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4" />
+                      {lang === 'ta'
+                        ? 'கிரகப் பார்வை பலன்கள் (Graha Drishti)'
+                        : lang === 'en'
+                        ? 'Planetary Aspects (Graha Drishti)'
+                        : 'Graha Paarvai Palangal (Drishti)'}
+                    </h3>
+                    <div className="space-y-2 text-xs">
+                      {jathagam.drishti.highlights.map((d, idx) => (
+                        <div
+                          key={idx}
+                          className={`p-3 rounded-xl border leading-relaxed ${
+                            d.tone === 'emerald'
+                              ? 'bg-emerald-500/10 border-emerald-500/30'
+                              : d.tone === 'amber'
+                              ? 'bg-amber-500/10 border-amber-500/30'
+                              : 'cosmic-card-alt border-[var(--border-gold)]'
+                          }`}
+                        >
+                          {d.reading}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 {/* Ask Jothidar AI — enabled only for authorized chart ID 2063-5531 or Rajan (15/08/1982 22:30) */}
                 {(jathagam.code?.replace(/-/g, '') === '20635531' ||
                   (jathagam.name.trim().toLowerCase() === 'rajan' &&
