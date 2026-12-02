@@ -213,6 +213,88 @@ _LORD_DNA: Dict[str, Dict[str, Dict[str, str]]] = {
 }
 
 
+_LORD_SIMPLE_REMEDY: Dict[str, Dict[str, str]] = {
+    "Ketu": {
+        "ta": "காலை 5 நிமிடம் அமைதியாகத் தியானம் அல்லது மூச்சுப் பயிற்சி செய்யவும்; செவ்வாய் அல்லது வியாழன் அன்று விநாயகருக்கு அருகம்புல் அல்லது எளிய அன்னதானம் தடுமாற்றத்தை நீக்கும்.",
+        "en": "Practice 5 minutes of quiet breathwork each morning; offering simple food or green grass (arugampul) at a Ganesha shrine on Tuesdays/Thursdays clears hesitation.",
+        "tanglish": "Daily morning 5 mins calm breathing pannunga; Tuesday/Thursday Vinayagar kovil or simple annadanam hesitation-a clear pannum.",
+    },
+    "Venus": {
+        "ta": "வெள்ளிக்கிழமை சுத்தமான வெள்ளை ஆடை அணிந்து மகாலட்சுமிக்கு நெய் தீபம் ஏற்றவும்; ஏழைப் பெண்கள் அல்லது முதியோருக்கு இனிப்பு/உணவு பகிர்வது பண விரயத்தைத் தடுக்கும்.",
+        "en": "On Fridays, light a pure ghee lamp and share sweets or a meal with elders/women in need to curb impulse spending and strengthen savings.",
+        "tanglish": "Friday nei deepam yethi, elders or needy-ku sweets/food share pannunga — impulse spending kurainju savings strong aagum.",
+    },
+    "Sun": {
+        "ta": "தினமும் காலை எழுந்தவுடன் 5 நிமிடம் சூரிய ஒளியில் நின்று சூரிய நமஸ்காரம் செய்யவும்; ஞாயிற்றுக்கிழமை கோதுமை அல்லது வெல்லம் பகிர்வது ஈகோ உரசலைக் குறைத்து மதிப்பை உயர்த்தும்.",
+        "en": "Spend 5 minutes in morning sunlight daily; sharing wheat or jaggery on Sundays softens friction with authority and boosts goodwill.",
+        "tanglish": "Daily morning 5 mins sunlight-la nillunga; Sunday wheat or vellam share pannaa ego friction kurainju respect uyarum.",
+    },
+    "Moon": {
+        "ta": "தினமும் செம்பு அல்லது வெள்ளிப் பாத்திரத்தில் குடிநீர் அருந்தவும்; திங்கட்கிழமை மாலை தாயார் ஆசி பெற்று, அமைதியாக 5 நிமிடம் ஆழ்ந்த மூச்சுப் பயிற்சி செய்வது மன அலைச்சலைத் தணிக்கும்.",
+        "en": "Drink water from a copper or silver vessel; on Mondays, seek elders' blessings and do 5 minutes of slow breathing to steady mood swings.",
+        "tanglish": "Copper or silver tumbler-la thanni kudinga; Monday amma/elders blessings & 5 mins deep breathing mood swings-a calm pannum.",
+    },
+    "Mars": {
+        "ta": "கோபம் வரும்போது 10 நொடிகள் மெதுவாக மூச்சு விடவும்; செவ்வாய்க்கிழமை செம்பருத்திப் பூ அல்லது துவரம் பருப்பு தானம் செய்வது அவசர முடிவுகளைத் தவிர்த்து வெற்றியைத் தரும்.",
+        "en": "Pause for 10 slow breaths before reacting; donating red lentils (toor dal) on Tuesdays channels Mars speed into steady wins.",
+        "tanglish": "Kovam varumbodhu 10 seconds calm-aa breath pannunga; Tuesday thuvaram paruppu daanam pannaa avasaram kurainju vetri kedaikkum.",
+    },
+    "Rahu": {
+        "ta": "மனச் சிதறலைக் குறைக்கத் தினமும் 5 நிமிடம் வடக்கு நோக்கி அமர்ந்து மூச்சுப் பயிற்சி செய்யவும்; சனிக்கிழமை பறவைகளுக்குத் தானியம் அல்லது எளியோருக்கு உளுந்து உணவு அளிப்பது ராகு தடையை நீக்கும்.",
+        "en": "Sit facing North for 5 minutes of calm breathing daily to steady focus; feeding birds or sharing black urad dal food on Saturdays clears Rahu confusion.",
+        "tanglish": "Daily 5 mins North direction paathu deep breathing pannunga; Saturday birds-ku grain or poor people-ku ulundhu food tharradhu Rahu confusion-a clear pannum.",
+    },
+    "Jupiter": {
+        "ta": "வியாழக்கிழமை மஞ்சள் நிறப் பழம் (வாழைப்பழம்) அல்லது கல்விப் பொருட்களை மாணவர்களுக்கு வழங்கவும்; முக்கிய முடிவுகளுக்கு முன் அனுபவம் வாய்ந்த ஒருவரின் ஆலோசனை கேட்பது சிறப்பு.",
+        "en": "Share yellow fruits or study supplies with students on Thursdays, and consult one trusted mentor before big commitments.",
+        "tanglish": "Thursday yellow fruits or students-ku books/pens share pannunga; big decisions munnadi oru trusted mentor kitta ketkuradhu best.",
+    },
+    "Saturn": {
+        "ta": "சனிக்கிழமை காலை காகத்திற்கு எள் கலந்த சாதம் அல்லது எளியோருக்கு உணவு அளிக்கவும்; வீட்டின் மேற்குப் பகுதியைச் சுத்தமாகவும் ஒழுங்காகவும் வைப்பது மன பாரத்தைக் குறைக்கும்.",
+        "en": "Feed crows or offer a simple meal to workers on Saturdays, and keep the West side of your home/desk clutter-free to lift mental heaviness.",
+        "tanglish": "Saturday kaagam-ku ellu saadham or workers-ku food kudunga; home/desk West side clean-aa vachaa mental pressure kuraiyum.",
+    },
+    "Mercury": {
+        "ta": "தினமும் வீட்டில் உள்ள செடிகளுக்குத் தண்ணீர் ஊற்றவும்; புதன்கிழமை பச்சைப் பயிறு தானம் அல்லது குறிப்பேட்டில் அன்றைய 3 முக்கிய வேலைகளை எழுதிச் செய்வது குழப்பத்தை நீக்கும்.",
+        "en": "Water green plants daily; on Wednesdays, donate green gram and write down just your top 3 priorities to quiet mental restlessness.",
+        "tanglish": "Daily plants-ku thanni oothunga; Wednesday pachai payiru daanam & daily top-3 tasks ezhudhi work pannaa confusion clear aagum.",
+    },
+}
+
+_YOGA_ACTIVATION_TIPS: Dict[str, Dict[str, str]] = {
+    "gajakesari": {
+        "ta": "வியாழக்கிழமைகளில் பெரியோர்கள் அல்லது ஆசிரியர்களைச் சந்தித்து ஆலோசனை பெறுவதும், கற்ற அறிவைப் பிறருக்குப் பகிர்வதும் இந்த கஜகேசரி யோகத்தை இரட்டிப்பாக்கும்.",
+        "en": "Consult mentors on Thursdays and share your knowledge generously to multiply Gajakesari Yoga.",
+        "tanglish": "Thursday mentors kitta discuss panradhum, unga knowledge-a mathavangalukku share panradhum Gajakesari Yoga-va double pannum.",
+    },
+    "budha_aditya": {
+        "ta": "புதன் மற்றும் ஞாயிற்றுக்கிழமைகளில் முக்கிய பேச்சுவார்த்தைகள், நேர்காணல்கள் மற்றும் திட்டங்களைத் தொடங்குவது புத-ஆதித்ய யோக பலனை உயர்த்தும்.",
+        "en": "Schedule key pitches, interviews, and strategic launches on Wednesdays or Sundays to activate Budha-Aditya Yoga.",
+        "tanglish": "Wednesday & Sunday mukkiya calls, interviews or plans start pannaa Budha-Aditya Yoga full power kedaikkum.",
+    },
+    "guru_mangala": {
+        "ta": "செவ்வாய் மற்றும் வியாழக்கிழமைகளில் முக்கிய தொழில் அல்லது சொத்து முடிவுகளை எடுங்கள்; கோபத்தைத் தவிர்த்து மூத்தவர்களின் ஆலோசனையோடு செயல்படுவது பலனை இரட்டிப்பாக்கும்.",
+        "en": "Take decisive career or property steps on Tuesdays/Thursdays while pairing boldness with wise counsel.",
+        "tanglish": "Tuesday & Thursday career/property steps edunga; kovam illaama elders advice-oda nadandhaa Guru-Mangala Yoga double aagum.",
+    },
+    "dhana_yoga": {
+        "ta": "வருமானம் வரும்போதே ஒரு பகுதியைத் தனிச் சேமிப்பாக (SIP/தங்கம்/நிலையான சொத்து) உடனே ஒதுக்குவது உங்கள் தன யோகத்தைத் தொடர்ந்து பெருக்கும்.",
+        "en": "Automate saving a fixed portion the day income arrives — disciplined compounding unlocks your Dhana Yoga.",
+        "tanglish": "Income vandha udane oru fixed % automatic-aa save/invest pannunga — adhu dhaan unga Dhana Yoga-va multiply pannum.",
+    },
+    "mahapurusha": {
+        "ta": "குறுக்குவழிகளைத் தவிர்த்து நேர்மையோடும் உயர் தரத்தோடும் உங்கள் துறையில் நீடித்து நின்றால் இந்த பஞ்ச மகாபுருஷ யோகம் உங்களைத் தலைமை இடத்திற்கு உயர்த்தும்.",
+        "en": "Avoid shortcuts and stay consistent with high standards — your Pancha Mahapurusha Yoga rewards long-term mastery.",
+        "tanglish": "Shortcuts avoid panni high-standard work continue pannaa, indha Mahapurusha Yoga ungalai top position-ku kondu pogum.",
+    },
+    "vipareeta": {
+        "ta": "நெருக்கடியான சூழல்களில் பின்வாங்காமல் அமைதியாகத் தீர்வு தேடுங்கள்; பிறர் சோர்வடையும் சவால்களே உங்களுக்குத் திடீர் வளர்ச்சியைக் கொண்டுவரும்.",
+        "en": "Stay calm during tough transitions instead of retreating — your Vipareeta Rajayoga turns crises into breakthroughs.",
+        "tanglish": "Tough situations-la give up pannaama calm-aa solution thedunga — adhu dhaan ungalukku sudden breakthrough tharum.",
+    },
+}
+
+
 def scan_rare_yogas(
     name: str,
     lagnam_idx: int,
@@ -397,31 +479,50 @@ def scan_rare_yogas(
     active_count = sum(1 for it in unlocked_items if it["active_now"])
 
     if unlocked_count > 0:
-        overall_narrative = {
-            "ta": (
-                f"{clean_name}, உங்கள் {lagnam_name} லக்ன ஜாதகத்தில் {unlocked_count} முக்கிய யோகங்கள் கண்டறியப்பட்டுள்ளன"
-                + (f" — அவற்றில் {active_count} யோகம் தற்போது நடக்கும் {maha_name} தசையில் நேரடியாகச் செயல்படுகிறது." if active_count else f". தற்போது {maha_name} தசை – {bhukti_name} புத்தி நடப்பதால் கீழே உள்ள யோகங்களின் வழிகாட்டுதல் படி அடி எடுத்து வையுங்கள்.")
-            ),
-            "en": (
-                f"{clean_name}, your {lagnam_name} Lagnam chart holds {unlocked_count} key Yogas"
+        if lang == "ta":
+            yoga_word = "முக்கிய யோகம் கண்டறியப்பட்டுள்ளது" if unlocked_count == 1 else "முக்கிய யோகங்கள் கண்டறியப்பட்டுள்ளன"
+            active_phrase = (
+                " — அது தற்போது நடக்கும்" if active_count == 1 else f" — அவற்றில் {active_count} யோகங்கள் தற்போது நடக்கும்"
+            )
+            overall_narrative = (
+                f"{clean_name}, உங்கள் {lagnam_name} லக்ன ஜாதகத்தில் {unlocked_count} {yoga_word}"
+                + (
+                    f"{active_phrase} {maha_name} தசையில் நேரடியாகச் செயல்படுகிறது."
+                    if active_count
+                    else f". தற்போது {maha_name} தசை – {bhukti_name} புத்தி நடப்பதால் கீழே உள்ள யோகங்களின் வழிகாட்டுதல் படி அடி எடுத்து வையுங்கள்."
+                )
+            )
+        elif lang == "en":
+            yoga_word = "key Yoga" if unlocked_count == 1 else "key Yogas"
+            overall_narrative = (
+                f"{clean_name}, your {lagnam_name} Lagnam chart holds {unlocked_count} {yoga_word}"
                 + (f", with {active_count} directly active in your current {maha_name} Dasa." if active_count else f" — align your steps with your active {maha_name} Dasa ({bhukti_name} Bhukti) below.")
-            ),
-            "tanglish": (
-                f"{clean_name}, unga {lagnam_name} Lagnam chart-la {unlocked_count} mukkiya Yogas irukku"
+            )
+        else:
+            yoga_word = "mukkiya Yoga" if unlocked_count == 1 else "mukkiya Yogas"
+            overall_narrative = (
+                f"{clean_name}, unga {lagnam_name} Lagnam chart-la {unlocked_count} {yoga_word} irukku"
                 + (f" — adhula {active_count} ippo nadakkura {maha_name} Dasa-la LIVE-aa work aagudhu!" if active_count else f" — ippo {maha_name} Dasa ({bhukti_name} Bhukti) nadakkuradhala keezha irukkura insights-a use pannikonga.")
-            ),
-        }[lang]
+            )
+        primary_yoga = next((it for it in unlocked_items if it["active_now"]), unlocked_items[0])
+        activation_tip = _YOGA_ACTIVATION_TIPS.get(primary_yoga["key"], _YOGA_ACTIVATION_TIPS["dhana_yoga"])[lang]
     else:
         overall_narrative = {
             "ta": f"{clean_name}, உங்கள் {lagnam_name} லக்ன ஜாதகத்தில் தனிப்பட்ட யோகக் கூட்டணி இல்லாவிட்டாலும், கிரகங்களின் தனிப்பட்ட வீட்டு பலமும் {maha_name} தசை உழைப்பும் நிலையான வெற்றியைத் தரும்.",
             "en": f"{clean_name}, while classic rare yoga combinations aren't triggered, your {lagnam_name} Lagnam relies on steady self-effort and {maha_name} Dasa discipline.",
             "tanglish": f"{clean_name}, unga {lagnam_name} Lagnam chart-la classic yoga combo illaatiyum, {maha_name} Dasa hard work & steady discipline moolama solid progress varum.",
         }[lang]
+        activation_tip = {
+            "ta": f"தினசரி ஒழுக்கமும், உங்கள் {maha_name} தசைக்குரிய வார நாளில் குலதெய்வம் அல்லது இஷ்ட தெய்வத்தை வழிபடுவதும் நிலையான யோக பலனை உருவாக்கும்.",
+            "en": f"Consistent daily discipline paired with weekly prayers aligned to your {maha_name} Dasa builds steady self-made fortune.",
+            "tanglish": f"Daily discipline + unga {maha_name} Dasa day-la regular prayer & focus vachaa steady self-made yoga build aagum.",
+        }[lang]
 
     return {
         "unlocked_count": unlocked_count,
         "total_count": len(items),
         "overall_narrative": overall_narrative,
+        "activation_tip": activation_tip,
         "items": items,
     }
 
@@ -484,5 +585,6 @@ def compute_nakshatra_pada_dna(
         "hidden_strength": dna["strength"][lang],
         "blind_spot": dna["blind_spot"][lang],
         "money_dna": dna["money"][lang],
+        "simple_remedy": _LORD_SIMPLE_REMEDY[lord][lang],
         "dasa_connection": dasa_connection,
     }

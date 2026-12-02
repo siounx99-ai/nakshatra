@@ -105,6 +105,7 @@ export interface JathagamResponse {
       unlocked_count: number;
       total_count: number;
       overall_narrative?: string;
+      activation_tip?: string;
       items: {
         key: string;
         name: string;
@@ -120,6 +121,7 @@ export interface JathagamResponse {
       hidden_strength: string;
       blind_spot: string;
       money_dna: string;
+      simple_remedy?: string;
       dasa_connection?: string;
     };
     dasa_timeline?: {

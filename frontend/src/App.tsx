@@ -1856,6 +1856,19 @@ export function App() {
                   </p>
                 )}
 
+                {jathagam.explore.yogas.activation_tip && (
+                  <div className="p-3 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/35 text-xs space-y-1">
+                    <p className="font-bold text-[var(--accent-gold)]">
+                      {lang === 'ta'
+                        ? '🌟 யோகத்தை வலுப்படுத்தும் செயல் குறிப்பு'
+                        : lang === 'en'
+                        ? '🌟 How to Multiply This Yoga'
+                        : '🌟 Indha Yoga-va Multiply Panna Tip'}
+                    </p>
+                    <p className="leading-relaxed">{jathagam.explore.yogas.activation_tip}</p>
+                  </div>
+                )}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -1911,6 +1924,18 @@ export function App() {
                     </strong>
                     {jathagam.explore.nakshatra_dna.money_dna}
                   </p>
+                  {jathagam.explore.nakshatra_dna.simple_remedy && (
+                    <div className="p-3 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/35 space-y-1">
+                      <p className="font-bold text-[var(--accent-gold)]">
+                        {lang === 'ta'
+                          ? '🌿 இதிலிருந்து விடுபட எளிய பரிகாரம்'
+                          : lang === 'en'
+                          ? '🌿 Simple Practical Remedy'
+                          : '🌿 Idhula Irundhu Vidupada Simple Pariharam'}
+                      </p>
+                      <p className="leading-relaxed">{jathagam.explore.nakshatra_dna.simple_remedy}</p>
+                    </div>
+                  )}
                   {jathagam.explore.nakshatra_dna.dasa_connection && (
                     <p className="text-[var(--text-muted)] pt-1 border-t border-[var(--border-gold)]">
                       🙏 {jathagam.explore.nakshatra_dna.dasa_connection}
