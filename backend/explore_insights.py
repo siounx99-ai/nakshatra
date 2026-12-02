@@ -505,7 +505,23 @@ def scan_rare_yogas(
                 + (f" — adhula {active_count} ippo nadakkura {maha_name} Dasa-la LIVE-aa work aagudhu!" if active_count else f" — ippo {maha_name} Dasa ({bhukti_name} Bhukti) nadakkuradhala keezha irukkura insights-a use pannikonga.")
             )
         primary_yoga = next((it for it in unlocked_items if it["active_now"]), unlocked_items[0])
-        activation_tip = _YOGA_ACTIVATION_TIPS.get(primary_yoga["key"], _YOGA_ACTIVATION_TIPS["dhana_yoga"])[lang]
+        base_tip = _YOGA_ACTIVATION_TIPS.get(primary_yoga["key"], _YOGA_ACTIVATION_TIPS["dhana_yoga"])[lang]
+        # Combine Yoga + House + Dasa + Pancha Patchi timing guardrail into one comprehensive Jothidar advice
+        patchi_guardrail = {
+            "ta": f" முக்கியமாக, அந்த நாட்களிலும் உங்கள் பஞ்ச பட்சி 'அரசு' அல்லது 'ஊண்' நேரத்தில் மட்டும் தொடங்குங்கள்; 'துயில் / சாவு' நேரங்களில் (குறிப்பாக இரவு நேரங்களில்) அவசர முடிவுகளையும் வாக்குவாதத்தையும் தவிர்ப்பது அவசியம்.",
+            "en": f" Crucially, act only during your Pancha Patchi 'Arasu' or 'Oon' windows on those days, and avoid big risks or arguments during 'Thuyil / Saavu' hours.",
+            "tanglish": f" Mukkiyamaa, andha days-layum unga Pancha Patchi 'Arasu' or 'Oon' nerathula mattum start pannunga; 'Thuyil / Saavu' hours-la (especially night time) big risks & arguments avoid pannunga.",
+        }[lang]
+        # Check if any yoga planet also rules 6, 8, or 12 for Lagnam (dusthana caution)
+        mars_dusthana = rasis_data[(lagnam_idx + 7) % 12]["lord"] == "Mars" or rasis_data[(lagnam_idx + 5) % 12]["lord"] == "Mars"
+        extra_nuance = ""
+        if primary_yoga["key"] == "guru_mangala" and mars_dusthana:
+            extra_nuance = {
+                "ta": f" (உங்கள் {lagnam_name} லக்னத்திற்கு செவ்வாய்க்கு 6/8-ம் ஆதிபத்தியமும் உள்ளதால், வேகத்தைக் குறைத்து நிதானத்துடன் செயல்படுவது கூடுதல் பாதுகாப்பு தரும்.)",
+                "en": f" (Since Mars also holds a 6th/8th lordship for {lagnam_name} Lagnam, pair boldness with patience.)",
+                "tanglish": f" (Unga {lagnam_name} Lagnam-ku Sevvai 6/8-th lordship-um irukkuradhala, speed-a vida nidhaanam romba mukkiyam.)",
+            }[lang]
+        activation_tip = f"{base_tip}{extra_nuance}{patchi_guardrail}"
     else:
         overall_narrative = {
             "ta": f"{clean_name}, உங்கள் {lagnam_name} லக்ன ஜாதகத்தில் தனிப்பட்ட யோகக் கூட்டணி இல்லாவிட்டாலும், கிரகங்களின் தனிப்பட்ட வீட்டு பலமும் {maha_name} தசை உழைப்பும் நிலையான வெற்றியைத் தரும்.",
