@@ -122,6 +122,28 @@ export interface JathagamResponse {
       money_dna: string;
       dasa_connection?: string;
     };
+    dasa_timeline?: {
+      key: string;
+      name: string;
+      years: number;
+      start: string;
+      end: string;
+      status: 'past' | 'current' | 'future';
+      bhuktis: {
+        key: string;
+        name: string;
+        start: string;
+        end: string;
+        status: 'past' | 'current' | 'future';
+        anthars: {
+          key: string;
+          name: string;
+          start: string;
+          end: string;
+          status: 'past' | 'current' | 'future';
+        }[];
+      }[];
+    }[];
   };
   sevvai_dosham: boolean;
   borderline_alert: boolean;

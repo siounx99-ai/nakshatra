@@ -146,6 +146,8 @@ export function App() {
   const [panchangamDate, setPanchangamDate] = useState<string>(() => getTodayIst());
   const [panchangamLoading, setPanchangamLoading] = useState(false);
   const [alertsEnabled, setAlertsEnabled] = useState<boolean>(() => localStorage.getItem('nk_alerts_enabled') !== '0');
+  const [expandedMahaIdx, setExpandedMahaIdx] = useState<number | null>(null);
+  const [expandedBhuktiKey, setExpandedBhuktiKey] = useState<string | null>(null);
 
   useEffect(() => {
     localStorage.setItem('nk_alerts_enabled', alertsEnabled ? '1' : '0');
@@ -1914,6 +1916,141 @@ export function App() {
                       🙏 {jathagam.explore.nakshatra_dna.dasa_connection}
                     </p>
                   )}
+                </div>
+              </section>
+            )}
+
+            {/* Explore Feature 3: Past, Current & Future Dasa -> Bhukti -> Anthar Calendar */}
+            {jathagam?.explore?.dasa_timeline && (
+              <section className="cosmic-card rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4" />
+                    {lang === 'ta'
+                      ? 'தசை – புத்தி – அந்தரம் கால அட்டவணை'
+                      : lang === 'en'
+                      ? 'Dasa · Bhukti · Anthar Timeline'
+                      : 'Dasa · Bhukti · Anthar Calendar'}
+                  </h2>
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    {lang === 'ta' ? 'தட்டி விரிக்கவும்' : 'Tap to expand'}
+                  </span>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  {jathagam.explore.dasa_timeline.map((m, mIdx) => {
+                    const isMahaOpen = expandedMahaIdx === mIdx;
+                    const isCurrentMaha = m.status === 'current';
+                    return (
+                      <div
+                        key={`${m.key}_${mIdx}`}
+                        className={`rounded-xl border transition ${
+                          isCurrentMaha
+                            ? 'bg-emerald-500/10 border-emerald-500/40'
+                            : m.status === 'past'
+                            ? 'cosmic-card-alt border-[var(--border-gold)] opacity-75'
+                            : 'cosmic-card-alt border-[var(--border-gold)]'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setExpandedMahaIdx(isMahaOpen ? null : mIdx);
+                            setExpandedBhuktiKey(null);
+                          }}
+                          className="w-full p-3 flex items-center justify-between gap-2 text-left"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className={`font-bold ${isCurrentMaha ? 'text-emerald-400' : 'text-[var(--accent-gold)]'}`}>
+                                {m.name} ({m.years}y)
+                              </span>
+                              {isCurrentMaha && (
+                                <span className="px-2 py-0.5 rounded-full bg-[#D4AF37] text-[#0B0F19] text-[10px] font-bold">
+                                  {lang === 'ta' ? 'இப்போது' : 'NOW'}
+                                </span>
+                              )}
+                              {m.status === 'past' && (
+                                <span className="text-[10px] text-[var(--text-muted)]">
+                                  ({lang === 'ta' ? 'முடிந்தது' : 'Past'})
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                              {m.start} → {m.end}
+                            </p>
+                          </div>
+                          <span className="text-[var(--accent-gold)] font-bold text-sm shrink-0">
+                            {isMahaOpen ? '−' : '+'}
+                          </span>
+                        </button>
+
+                        {isMahaOpen && (
+                          <div className="px-3 pb-3 pt-1 border-t border-[var(--border-gold)] space-y-1.5">
+                            {m.bhuktis.map((b, bIdx) => {
+                              const bUid = `${mIdx}_${bIdx}`;
+                              const isBhuktiOpen = expandedBhuktiKey === bUid;
+                              const isCurB = b.status === 'current';
+                              return (
+                                <div
+                                  key={bUid}
+                                  className={`rounded-lg border ${
+                                    isCurB ? 'bg-[#D4AF37]/15 border-[#D4AF37]/50' : 'cosmic-card border-[var(--border-gold)]/50'
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpandedBhuktiKey(isBhuktiOpen ? null : bUid)}
+                                    className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left text-[11px]"
+                                  >
+                                    <div>
+                                      <span className={`font-semibold ${isCurB ? 'text-[var(--accent-gold)]' : ''}`}>
+                                        {m.name} → {b.name}
+                                      </span>
+                                      {isCurB && (
+                                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-[#D4AF37] text-[#0B0F19] text-[9px] font-bold">
+                                          {lang === 'ta' ? 'நடப்பு' : 'NOW'}
+                                        </span>
+                                      )}
+                                      <p className="text-[10px] text-[var(--text-muted)]">
+                                        {b.start} – {b.end}
+                                      </p>
+                                    </div>
+                                    <span className="text-[var(--accent-gold)] font-bold shrink-0">
+                                      {isBhuktiOpen ? '▾' : '▸'}
+                                    </span>
+                                  </button>
+
+                                  {isBhuktiOpen && (
+                                    <div className="px-2.5 pb-2 pt-1 border-t border-[var(--border-gold)]/40 grid grid-cols-1 gap-1">
+                                      {b.anthars.map((a, aIdx) => (
+                                        <div
+                                          key={`${bUid}_${aIdx}`}
+                                          className={`flex items-center justify-between text-[10px] px-2 py-1 rounded ${
+                                            a.status === 'current'
+                                              ? 'bg-emerald-500/20 text-emerald-300 font-bold'
+                                              : 'text-[var(--text-muted)]'
+                                          }`}
+                                        >
+                                          <span>
+                                            {a.name}
+                                            {a.status === 'current' ? (lang === 'ta' ? ' (நடப்பு)' : ' (NOW)') : ''}
+                                          </span>
+                                          <span>
+                                            {a.start} – {a.end}
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
             )}

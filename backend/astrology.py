@@ -201,6 +201,93 @@ def _compute_vimshottari_dasa(moon_deg: float, dob_str: str, now_dt: Optional[dt
     }
 
 
+def _compute_dasa_timeline(
+    moon_deg: float,
+    dob_str: str,
+    lang: str = "ta",
+    now_dt: Optional[dt.datetime] = None,
+) -> List[Dict[str, Any]]:
+    """Build full 120-year Vimshottari Maha Dasa -> Bhukti -> Anthar timeline (past, current, future)."""
+    if now_dt is None:
+        now_dt = dt.datetime.now()
+    nak_span = 360.0 / 27.0
+    nak_idx = int(moon_deg // nak_span) % 27
+    frac_elapsed = (moon_deg % nak_span) / nak_span
+    start_lord_idx = nak_idx % 9
+    first_lord = DASA_LORDS[start_lord_idx]
+
+    dob = dt.datetime.strptime(dob_str, "%Y-%m-%d")
+    days_per_year = 365.2425
+    virtual_start = dob - dt.timedelta(days=first_lord["years"] * frac_elapsed * days_per_year)
+
+    def _status(s_dt: dt.datetime, e_dt: dt.datetime) -> str:
+        if e_dt <= now_dt:
+            return "past"
+        if s_dt <= now_dt < e_dt:
+            return "current"
+        return "future"
+
+    timeline: List[Dict[str, Any]] = []
+    m_cursor = virtual_start
+    for step in range(9):
+        m_idx = (start_lord_idx + step) % 9
+        m_lord = DASA_LORDS[m_idx]
+        m_years = float(m_lord["years"])
+        m_end = m_cursor + dt.timedelta(days=m_years * days_per_year)
+        m_disp_start = max(m_cursor, dob)
+
+        bhuktis: List[Dict[str, Any]] = []
+        b_cursor = m_cursor
+        for b_step in range(9):
+            b_idx = (m_idx + b_step) % 9
+            b_lord = DASA_LORDS[b_idx]
+            b_dur_years = (m_years * b_lord["years"]) / 120.0
+            b_end = b_cursor + dt.timedelta(days=b_dur_years * days_per_year)
+
+            if b_end > dob:
+                b_disp_start = max(b_cursor, dob)
+                anthars: List[Dict[str, Any]] = []
+                a_cursor = b_cursor
+                for a_step in range(9):
+                    a_idx = (b_idx + a_step) % 9
+                    a_lord = DASA_LORDS[a_idx]
+                    a_dur_years = (b_dur_years * a_lord["years"]) / 120.0
+                    a_end = a_cursor + dt.timedelta(days=a_dur_years * days_per_year)
+                    if a_end > dob:
+                        a_disp_start = max(a_cursor, dob)
+                        anthars.append({
+                            "key": a_lord["key"],
+                            "name": a_lord.get(lang, a_lord["en"]),
+                            "start": a_disp_start.strftime("%d %b %Y"),
+                            "end": a_end.strftime("%d %b %Y"),
+                            "status": _status(a_disp_start, a_end),
+                        })
+                    a_cursor = a_end
+
+                bhuktis.append({
+                    "key": b_lord["key"],
+                    "name": b_lord.get(lang, b_lord["en"]),
+                    "start": b_disp_start.strftime("%d %b %Y"),
+                    "end": b_end.strftime("%d %b %Y"),
+                    "status": _status(b_disp_start, b_end),
+                    "anthars": anthars,
+                })
+            b_cursor = b_end
+
+        timeline.append({
+            "key": m_lord["key"],
+            "name": m_lord.get(lang, m_lord["en"]),
+            "years": m_lord["years"],
+            "start": m_disp_start.strftime("%d %b %Y"),
+            "end": m_end.strftime("%d %b %Y"),
+            "status": _status(m_disp_start, m_end),
+            "bhuktis": bhuktis,
+        })
+        m_cursor = m_end
+
+    return timeline
+
+
 def _compute_pancha_patchi(
     nak_idx: int,
     is_valarpirai: bool,
@@ -813,6 +900,7 @@ def calculate_jathagam(
         "explore": {
             "yogas": rare_yogas,
             "nakshatra_dna": nakshatra_dna,
+            "dasa_timeline": _compute_dasa_timeline(moon_deg, dob, lang),
         },
         "sevvai_dosham": sevvai_dosham,
         "borderline_alert": borderline_alert,
