@@ -28,6 +28,7 @@ from astrology_data import (
 )
 from drishti_engine import compute_graha_drishti
 from explore_insights import compute_nakshatra_pada_dna, scan_rare_yogas
+from holistic_engine import build_holistic_verdict
 from pulipani_300 import build_human_jothidar_palangal, get_pulipani_dignity, select_pulipani_remedy
 
 AYANAMSA_MAP = {
@@ -868,6 +869,47 @@ def calculate_jathagam(
         lang=lang,
     )
 
+    drishti_data = compute_graha_drishti(asc_entry["rasi_idx"], grahas, RASIS, lang)
+    birth_is_valarpirai = ((moon_deg - sun_deg) % 360.0) < 180.0
+
+    # Live Gocharam (Jupiter, Saturn, Rahu from Moon Rasi) for holistic synthesis
+    now_utc = dt.datetime.now(dt.timezone.utc)
+    now_jd = swe.julday(
+        now_utc.year,
+        now_utc.month,
+        now_utc.day,
+        now_utc.hour + now_utc.minute / 60.0 + now_utc.second / 3600.0,
+    )
+    swe.set_sid_mode(AYANAMSA_MAP.get(ayanamsa, swe.SIDM_LAHIRI))
+    transit_houses: Dict[str, int] = {}
+    for t_name, t_id in (("Jupiter", swe.JUPITER), ("Saturn", swe.SATURN), ("Rahu", swe.TRUE_NODE)):
+        t_res, _ = swe.calc_ut(now_jd, t_id, swe.FLG_SWIEPH | swe.FLG_SIDEREAL)
+        t_rasi_idx = int((t_res[0] % 360.0) // 30) % 12
+        transit_houses[t_name] = ((t_rasi_idx - moon_entry["rasi_idx"]) % 12) + 1
+
+    holistic_verdict = build_holistic_verdict(
+        name=name,
+        lagnam_idx=asc_entry["rasi_idx"],
+        moon_rasi_idx=moon_entry["rasi_idx"],
+        nak_idx=moon_entry["nakshatram_idx"],
+        pada=moon_entry["pada"],
+        grahas=grahas,
+        dasa_info={
+            "maha_lord": maha_key,
+            "bhukti_lord": dasa_info["bhukti"]["key"],
+            "anthar_lord": dasa_info["anthar"]["key"],
+        },
+        drishti=drishti_data,
+        rare_yogas=rare_yogas,
+        nakshatra_dna=nakshatra_dna,
+        pariharam=pulipani_palangal.get("pariharam", ""),
+        sevvai_dosham=sevvai_dosham,
+        rasis_data=RASIS,
+        transit_houses=transit_houses,
+        birth_is_valarpirai=birth_is_valarpirai,
+        lang=lang,
+    )
+
     return {
         "name": name,
         "gender": gender,
@@ -875,7 +917,7 @@ def calculate_jathagam(
         "age": age_years,
         "tob": tob,
         "ayanamsa": ayanamsa,
-        "birth_is_valarpirai": ((moon_deg - sun_deg) % 360.0) < 180.0,
+        "birth_is_valarpirai": birth_is_valarpirai,
         "lagnam": {"idx": asc_entry["rasi_idx"], "name": asc_entry["rasi_name"]},
         "rasi": {"idx": moon_entry["rasi_idx"], "name": moon_entry["rasi_name"]},
         "nakshatram": {
@@ -898,7 +940,8 @@ def calculate_jathagam(
         },
         "pulipani_insight": pulipani_msg,
         "pulipani_palangal": pulipani_palangal,
-        "drishti": compute_graha_drishti(asc_entry["rasi_idx"], grahas, RASIS, lang),
+        "drishti": drishti_data,
+        "holistic": holistic_verdict,
         "explore": {
             "yogas": rare_yogas,
             "nakshatra_dna": nakshatra_dna,

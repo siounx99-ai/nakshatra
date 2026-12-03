@@ -111,6 +111,15 @@ export interface JathagamResponse {
     }[];
     ai_summary: string;
   };
+  holistic?: {
+    score: number;
+    tone: 'strong' | 'balanced' | 'cautious';
+    status_label: string;
+    verdict: string;
+    caution: string;
+    pariharam: string;
+    factors_used: string[];
+  };
   explore?: {
     yogas: {
       unlocked_count: number;

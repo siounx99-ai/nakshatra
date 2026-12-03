@@ -1368,6 +1368,77 @@ export function App() {
                   </div>
                 )}
 
+                {/* Holistic Jothidar Verdict — Executive Summary */}
+                {jathagam.holistic && (
+                  <section className="cosmic-card rounded-2xl p-4 space-y-3 border border-[var(--accent-gold)]/35 bg-gradient-to-br from-[#D4AF37]/10 via-transparent to-emerald-500/5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] uppercase tracking-wider text-[var(--accent-gold)] font-bold">
+                          {lang === 'en'
+                            ? '📜 Holistic Jothidar Verdict'
+                            : lang === 'tanglish'
+                            ? '📜 Oruṅgiṇaintha Jothida Verdict'
+                            : '📜 ஒருங்கிணைந்த ஜோதிட சாராம்சம்'}
+                        </p>
+                        <p className="text-sm font-bold text-[var(--text-primary)] mt-0.5">
+                          {jathagam.holistic.status_label}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold border ${
+                          jathagam.holistic.tone === 'strong'
+                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                            : jathagam.holistic.tone === 'balanced'
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                            : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                        }`}
+                      >
+                        {jathagam.holistic.score}%
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5 text-[13px] leading-relaxed">
+                      <div className="p-2.5 rounded-xl cosmic-card-alt border border-emerald-500/20">
+                        <p className="text-[11px] font-bold text-emerald-400 mb-1">
+                          {lang === 'en' ? '✨ Overall Verdict' : lang === 'tanglish' ? '✨ Moththa Palan' : '✨ மொத்த பலன்'}
+                        </p>
+                        <p className="text-[var(--text-primary)]">{jathagam.holistic.verdict}</p>
+                      </div>
+
+                      <div className="p-2.5 rounded-xl cosmic-card-alt border border-amber-500/25">
+                        <p className="text-[11px] font-bold text-amber-400 mb-1">
+                          {lang === 'en' ? '⚠️ Key Caution' : lang === 'tanglish' ? '⚠️ Echarikkai' : '⚠️ எச்சரிக்கை'}
+                        </p>
+                        <p className="text-[var(--text-primary)]">{jathagam.holistic.caution}</p>
+                      </div>
+
+                      <div className="p-2.5 rounded-xl cosmic-card-alt border border-[var(--accent-gold)]/25">
+                        <p className="text-[11px] font-bold text-[var(--accent-gold)] mb-1">
+                          {lang === 'en'
+                            ? '🪔 Unified Pariharam'
+                            : lang === 'tanglish'
+                            ? '🪔 Oruṅgiṇaintha Pariharam'
+                            : '🪔 ஒருங்கிணைந்த பரிகாரம்'}
+                        </p>
+                        <p className="text-[var(--text-primary)]">{jathagam.holistic.pariharam}</p>
+                      </div>
+                    </div>
+
+                    {jathagam.holistic.factors_used?.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {jathagam.holistic.factors_used.map((f, idx) => (
+                          <span
+                            key={idx}
+                            className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[var(--text-primary)]/5 text-[var(--text-muted)] border border-[var(--text-primary)]/10"
+                          >
+                            {f}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
+
                 <section className="cosmic-card rounded-2xl p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex gap-1 p-0.5 rounded-lg cosmic-card-alt text-xs">
