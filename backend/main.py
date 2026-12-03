@@ -27,6 +27,7 @@ from astrology import (
     generate_8_digit_code,
 )
 from astrology_data import NAKSHATRAMS, RASIS
+from muhurtham_engine import find_muhurtham_dates
 
 load_dotenv()
 
@@ -201,6 +202,27 @@ def api_panchangam(req: PanchangamRequest):
         natal_grahas=req.natal_grahas,
         birth_is_valarpirai=req.birth_is_valarpirai,
         ayanamsa=req.ayanamsa,
+    )
+
+
+class MuhurthamRequest(BaseModel):
+    start_date: Optional[str] = None
+    days: int = 35
+    category: str = "all"
+    user_nak_idx: Optional[int] = None
+    tz_offset: float = 5.5
+    lang: str = "ta"
+
+
+@app.post("/api/muhurtham")
+def api_muhurtham(req: MuhurthamRequest):
+    return find_muhurtham_dates(
+        start_date=req.start_date,
+        days=req.days,
+        category=req.category,
+        user_nak_idx=req.user_nak_idx,
+        tz_offset=req.tz_offset,
+        lang=req.lang,
     )
 
 

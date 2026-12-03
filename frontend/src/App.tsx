@@ -7,24 +7,29 @@ import {
   CheckCircle2,
   Compass,
   Copy,
+  FileDown,
   HeartHandshake,
   Lock,
   Moon,
+  Plus,
   Send,
   Share2,
   Sparkles,
   Sun,
+  Trash2,
   UserCheck,
+  Users,
   X,
   XCircle,
 } from 'lucide-react';
 import { initAndShowBannerAd } from './admob';
 import { scheduleDailyJothidamAlerts } from './notifications';
+import { exportJathagamPdf } from './utils/jathagamPdf';
+import { CityPicker } from './components/CityPicker';
 import { JothidamEmblem } from './components/JothidamEmblem';
 import { SouthIndianChart } from './components/SouthIndianChart';
 import { UI_COPY } from './i18n';
 import {
-  CITIES,
   type JathagamResponse,
   type Lang,
   type PanchangamResponse,
@@ -74,10 +79,39 @@ export function App() {
   const [profile, setProfile] = useState<SavedProfile>(() => {
     try {
       const saved = localStorage.getItem('nk_profile');
-      return saved ? JSON.parse(saved) : DEFAULT_PROFILE;
+      if (saved) {
+        const p = JSON.parse(saved);
+        return { id: p.id || 'p_main', relation: p.relation || 'Self', ...p };
+      }
+      return { id: 'p_main', relation: 'Self', ...DEFAULT_PROFILE };
     } catch {
-      return DEFAULT_PROFILE;
+      return { id: 'p_main', relation: 'Self', ...DEFAULT_PROFILE };
     }
+  });
+
+  const [profiles, setProfiles] = useState<SavedProfile[]>(() => {
+    try {
+      const listRaw = localStorage.getItem('nk_profiles');
+      if (listRaw) {
+        const arr = JSON.parse(listRaw);
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      }
+      const saved = localStorage.getItem('nk_profile');
+      if (saved) {
+        const p = JSON.parse(saved);
+        if (p?.name) return [{ id: p.id || 'p_main', relation: p.relation || 'Self', ...p }];
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [];
+  });
+  const [addMemberOpen, setAddMemberOpen] = useState(false);
+  const [newMember, setNewMember] = useState<SavedProfile>({
+    ...DEFAULT_PROFILE,
+    dob: '1990-01-01',
+    tob: '09:00',
+    relation: 'Family',
   });
 
   const [rasis, setRasis] = useState<MetaOption[]>([]);
@@ -90,6 +124,12 @@ export function App() {
   const [showOverride, setShowOverride] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [nowTime, setNowTime] = useState<Date>(() => new Date());
+  const [muhurthamCat, setMuhurthamCat] = useState<'all' | 'marriage' | 'housewarming' | 'business'>('all');
+  const [muhurthamDates, setMuhurthamDates] = useState<
+    { date: string; weekday: string; paksha: string; thithi: string; nakshatram: string; nalla_neram: string; tara_match: boolean }[]
+  >([]);
+  const [muhurthamOpen, setMuhurthamOpen] = useState(false);
+  const [muhurthamLoading, setMuhurthamLoading] = useState(false);
 
   // Porutham state
   const [brideNak, setBrideNak] = useState(3);
@@ -185,7 +225,50 @@ export function App() {
 
   useEffect(() => {
     localStorage.setItem('nk_profile', JSON.stringify(profile));
+    if (profile.name.trim()) {
+      setProfiles((prev) => {
+        const pid = profile.id || 'p_main';
+        const normalized = { ...profile, id: pid };
+        const idx = prev.findIndex((p) => (p.id || 'p_main') === pid);
+        const next = idx >= 0 ? prev.map((p, i) => (i === idx ? normalized : p)) : [...prev, normalized];
+        localStorage.setItem('nk_profiles', JSON.stringify(next));
+        return next;
+      });
+    }
   }, [profile]);
+
+  const handleSwitchProfile = (target: SavedProfile) => {
+    setProfile(target);
+    setMessages([]);
+    setGoalResult(null);
+    fetchCoreData(target, lang);
+  };
+
+  const handleAddMemberSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMember.name.trim() || !newMember.dob || !newMember.tob) return;
+    const created: SavedProfile = {
+      ...newMember,
+      id: `p_${Date.now()}`,
+      name: newMember.name.trim(),
+    };
+    const nextList = [...profiles, created];
+    setProfiles(nextList);
+    localStorage.setItem('nk_profiles', JSON.stringify(nextList));
+    setAddMemberOpen(false);
+    setNewMember({ ...DEFAULT_PROFILE, dob: '1990-01-01', tob: '09:00', relation: 'Family' });
+    handleSwitchProfile(created);
+  };
+
+  const handleDeleteProfile = (id: string) => {
+    if (profiles.length <= 1) return;
+    const nextList = profiles.filter((p) => (p.id || 'p_main') !== id);
+    setProfiles(nextList);
+    localStorage.setItem('nk_profiles', JSON.stringify(nextList));
+    if ((profile.id || 'p_main') === id && nextList[0]) {
+      handleSwitchProfile(nextList[0]);
+    }
+  };
 
   // Load metadata + Jathagam + Panchangam whenever language or profile changes
   const fetchCoreData = async (activeProfile: SavedProfile, activeLang: Lang) => {
@@ -700,6 +783,59 @@ export function App() {
 
       {/* Main Content */}
       <main className="px-4 pt-4 space-y-4">
+        {/* Multi-Profile Family Switcher Bar */}
+        {isOnboarded && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <span className="shrink-0 text-[11px] text-[var(--text-muted)] flex items-center gap-1 pr-1">
+              <Users className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+            </span>
+            {profiles.map((p) => {
+              const pid = p.id || 'p_main';
+              const active = pid === (profile.id || 'p_main');
+              return (
+                <div
+                  key={pid}
+                  className={`shrink-0 flex items-center gap-1 rounded-full border text-xs transition ${
+                    active
+                      ? 'bg-[#D4AF37] text-[#0B0F19] border-[#D4AF37] font-bold shadow'
+                      : 'cosmic-card text-[var(--text-primary)] border-[var(--text-primary)]/15'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => !active && handleSwitchProfile(p)}
+                    className="px-2.5 py-1 flex items-center gap-1"
+                  >
+                    <span>{p.name || 'User'}</span>
+                    {p.relation && p.relation !== 'Self' && (
+                      <span className={`text-[10px] ${active ? 'opacity-80' : 'text-[var(--text-muted)]'}`}>
+                        ({p.relation})
+                      </span>
+                    )}
+                  </button>
+                  {profiles.length > 1 && !active && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProfile(pid)}
+                      title="Remove profile"
+                      className="pr-2 text-[var(--text-muted)] hover:text-rose-400"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setAddMemberOpen(true)}
+              className="shrink-0 px-2.5 py-1 rounded-full border border-dashed border-[var(--accent-gold)]/60 text-[var(--accent-gold)] text-xs font-semibold flex items-center gap-1 hover:bg-[#D4AF37]/10"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{lang === 'en' ? 'Add Family' : lang === 'tanglish' ? 'Add Family' : 'சேர்'}</span>
+            </button>
+          </div>
+        )}
         {/* ================= ONBOARDING SCREEN ================= */}
         {!isOnboarded && (
           <section className="cosmic-card rounded-2xl p-5 space-y-4 mt-4">
@@ -747,20 +883,11 @@ export function App() {
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-[13px] text-[var(--text-muted)]">{t.cityLabel}</label>
-                  <select
+                  <CityPicker
                     value={profile.city}
-                    onChange={(e) => {
-                      const c = CITIES.find((x) => x.label === e.target.value);
-                      if (c) setProfile({ ...profile, city: c.label, lat: c.lat, lon: c.lon, tz: c.tz });
-                    }}
-                    className="w-full mt-1 px-3 py-2.5 rounded-xl cosmic-card-alt outline-none"
-                  >
-                    {CITIES.map((c) => (
-                      <option key={c.label} value={c.label}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
+                    onSelect={(c) => setProfile({ ...profile, city: c.label, lat: c.lat, lon: c.lon, tz: c.tz })}
+                    className="mt-1"
+                  />
                 </div>
                 <div>
                   <label className="text-[13px] text-[var(--text-muted)]">{t.ayanamsaLabel}</label>
@@ -1233,6 +1360,141 @@ export function App() {
                 )}
               </section>
             )}
+
+            {/* Subha Muhurtham / Nalla Naal Finder */}
+            <section className="cosmic-card rounded-2xl p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Subha Muhurtham Finder (Next 35 Days)'
+                        : lang === 'tanglish'
+                        ? 'Subha Muhurtham / Nalla Naal Finder'
+                        : 'சுப முகூர்த்த நாட்கள் (அடுத்த 35 நாட்கள்)'}
+                    </span>
+                  </h2>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {lang === 'en'
+                      ? 'Auspicious Valarpirai & Tara Balam matched dates'
+                      : 'வளர்பிறை திதி + நட்சத்திரம் + உங்கள் தாரா பலம் பொருந்திய நாட்கள்'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const nextOpen = !muhurthamOpen;
+                    setMuhurthamOpen(nextOpen);
+                    if (nextOpen && muhurthamDates.length === 0) {
+                      setMuhurthamLoading(true);
+                      try {
+                        const r = await fetch(`${API_BASE}/api/muhurtham`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            category: muhurthamCat,
+                            user_nak_idx: jathagam?.nakshatram?.idx ?? null,
+                            tz_offset: profile.tz,
+                            lang,
+                          }),
+                        });
+                        const data = await r.json();
+                        setMuhurthamDates(data.dates || []);
+                      } catch {
+                        // ignore
+                      } finally {
+                        setMuhurthamLoading(false);
+                      }
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#D4AF37]/20 text-[var(--accent-gold)] text-xs font-bold shrink-0"
+                >
+                  {muhurthamOpen ? (lang === 'en' ? 'Hide' : 'மூடு') : lang === 'en' ? 'View Dates' : 'நாட்கள் பார்'}
+                </button>
+              </div>
+
+              {muhurthamOpen && (
+                <div className="space-y-2.5 pt-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        ['all', lang === 'en' ? 'All' : 'அனைத்தும்'],
+                        ['marriage', lang === 'en' ? 'Marriage' : 'திருமணம்'],
+                        ['housewarming', lang === 'en' ? 'Housewarming' : 'கிரஹப்பிரவேசம்'],
+                        ['business', lang === 'en' ? 'Business / Vehicle' : 'தொழில் / வாகனம்'],
+                      ] as const
+                    ).map(([catKey, catLabel]) => (
+                      <button
+                        key={catKey}
+                        type="button"
+                        onClick={async () => {
+                          setMuhurthamCat(catKey);
+                          setMuhurthamLoading(true);
+                          try {
+                            const r = await fetch(`${API_BASE}/api/muhurtham`, {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                category: catKey,
+                                user_nak_idx: jathagam?.nakshatram?.idx ?? null,
+                                tz_offset: profile.tz,
+                                lang,
+                              }),
+                            });
+                            const data = await r.json();
+                            setMuhurthamDates(data.dates || []);
+                          } catch {
+                            // ignore
+                          } finally {
+                            setMuhurthamLoading(false);
+                          }
+                        }}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
+                          muhurthamCat === catKey
+                            ? 'bg-[#D4AF37] text-[#0B0F19] border-[#D4AF37]'
+                            : 'cosmic-card-alt text-[var(--text-muted)] border-[var(--text-primary)]/15'
+                        }`}
+                      >
+                        {catLabel}
+                      </button>
+                    ))}
+                  </div>
+
+                  {muhurthamLoading ? (
+                    <p className="text-xs text-[var(--text-muted)] py-2">Calculating auspicious dates...</p>
+                  ) : muhurthamDates.length === 0 ? (
+                    <p className="text-xs text-[var(--text-muted)] py-2">
+                      No dates matched in this 35-day window. Try "All" or "Business".
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                      {muhurthamDates.map((d) => (
+                        <div
+                          key={d.date}
+                          className="p-2.5 rounded-xl cosmic-card-alt border border-[var(--text-primary)]/10 flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div>
+                            <p className="font-bold text-[var(--text-primary)]">
+                              {d.date} · {d.weekday}
+                            </p>
+                            <p className="text-[11px] text-[var(--text-muted)]">
+                              {d.paksha} {d.thithi} · {d.nakshatram}
+                            </p>
+                            <p className="text-[11px] text-[var(--accent-gold)] mt-0.5">⏰ {d.nalla_neram}</p>
+                          </div>
+                          {d.tara_match && (
+                            <span className="shrink-0 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">
+                              ★ {lang === 'en' ? 'Tara Match' : 'உங்களுக்கு நன்று'}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
           </>
         )}
 
@@ -1271,20 +1533,11 @@ export function App() {
                 </div>
                 <div>
                   <label className="text-[13px] text-[var(--text-muted)]">{t.cityLabel}</label>
-                  <select
+                  <CityPicker
                     value={profile.city}
-                    onChange={(e) => {
-                      const c = CITIES.find((x) => x.label === e.target.value);
-                      if (c) setProfile({ ...profile, city: c.label, lat: c.lat, lon: c.lon, tz: c.tz });
-                    }}
-                    className="w-full mt-1 px-3 py-2 rounded-xl cosmic-card-alt outline-none"
-                  >
-                    {CITIES.map((c) => (
-                      <option key={c.label} value={c.label}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
+                    onSelect={(c) => setProfile({ ...profile, city: c.label, lat: c.lat, lon: c.lon, tz: c.tz })}
+                    className="mt-1"
+                  />
                 </div>
                 <div>
                   <label className="text-[13px] text-[var(--text-muted)]">{t.ayanamsaLabel}</label>
@@ -1344,6 +1597,14 @@ export function App() {
                       >
                         <Copy className="w-3.5 h-3.5" />
                         {copiedCode ? 'Copied!' : t.copyCode}
+                      </button>
+                      <button
+                        onClick={() => exportJathagamPdf(profile, jathagam, lang)}
+                        title="Download / Print Jathagam PDF"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/20 text-[var(--accent-gold)] text-xs font-semibold flex items-center gap-1"
+                      >
+                        <FileDown className="w-3.5 h-3.5" />
+                        <span>PDF</span>
                       </button>
                       <button
                         onClick={() =>
@@ -2223,6 +2484,91 @@ export function App() {
             </button>
           ))}
         </nav>
+      )}
+
+      {/* Add Family Member Modal */}
+      {addMemberOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md cosmic-card rounded-2xl p-5 space-y-3 border border-[#D4AF37]/40">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[var(--accent-gold)]">
+                {lang === 'en' ? 'Add Family Profile' : lang === 'tanglish' ? 'Add Family Member' : 'குடும்ப உறுப்பினர் சேர்க்க'}
+              </h3>
+              <button onClick={() => setAddMemberOpen(false)} className="text-[var(--text-muted)]">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleAddMemberSubmit} className="space-y-2.5 text-xs">
+              <div>
+                <label className="text-[12px] text-[var(--text-muted)]">{t.nameLabel}</label>
+                <input
+                  required
+                  value={newMember.name}
+                  onChange={(e) => setNewMember({ ...newMember, name: e.target.value })}
+                  placeholder="Appa / Amma / Spouse..."
+                  className="w-full mt-1 px-3 py-2 rounded-xl cosmic-card-alt outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[12px] text-[var(--text-muted)]">
+                  {lang === 'en' ? 'Relation' : 'உறவு (Relation)'}
+                </label>
+                <div className="flex flex-wrap gap-1.5 mt-1">
+                  {['Father', 'Mother', 'Spouse', 'Child', 'Sibling'].map((rel) => (
+                    <button
+                      type="button"
+                      key={rel}
+                      onClick={() => setNewMember({ ...newMember, relation: rel })}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                        newMember.relation === rel
+                          ? 'bg-[#D4AF37] text-[#0B0F19] border-[#D4AF37]'
+                          : 'cosmic-card-alt text-[var(--text-muted)] border-[var(--text-primary)]/15'
+                      }`}
+                    >
+                      {rel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[12px] text-[var(--text-muted)]">{t.dobLabel}</label>
+                  <input
+                    required
+                    type="date"
+                    value={newMember.dob}
+                    onChange={(e) => setNewMember({ ...newMember, dob: e.target.value })}
+                    className="w-full mt-1 px-3 py-2 rounded-xl cosmic-card-alt outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[12px] text-[var(--text-muted)]">{t.tobLabel}</label>
+                  <input
+                    required
+                    type="time"
+                    value={newMember.tob}
+                    onChange={(e) => setNewMember({ ...newMember, tob: e.target.value })}
+                    className="w-full mt-1 px-3 py-2 rounded-xl cosmic-card-alt outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="text-[12px] text-[var(--text-muted)]">{t.cityLabel}</label>
+                <CityPicker
+                  value={newMember.city}
+                  onSelect={(c) => setNewMember({ ...newMember, city: c.label, lat: c.lat, lon: c.lon, tz: c.tz })}
+                  className="mt-1"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] text-[#0B0F19] font-bold text-sm"
+              >
+                {lang === 'en' ? 'Save & Switch Profile' : 'Save & Open Jathagam'}
+              </button>
+            </form>
+          </div>
+        </div>
       )}
 
       {/* Lead Capture Modal */}
