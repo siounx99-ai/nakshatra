@@ -1218,6 +1218,141 @@ export function App() {
               </section>
             )}
 
+            {/* Subha Muhurtham / Nalla Naal Finder */}
+            <section className="cosmic-card rounded-2xl p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Subha Muhurtham Finder (Next 35 Days)'
+                        : lang === 'tanglish'
+                        ? 'Subha Muhurtham / Nalla Naal Finder'
+                        : 'சுப முகூர்த்த நாட்கள் (அடுத்த 35 நாட்கள்)'}
+                    </span>
+                  </h2>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {lang === 'en'
+                      ? 'Auspicious Valarpirai & Tara Balam matched dates'
+                      : 'வளர்பிறை திதி + நட்சத்திரம் + உங்கள் தாரா பலம் பொருந்திய நாட்கள்'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const nextOpen = !muhurthamOpen;
+                    setMuhurthamOpen(nextOpen);
+                    if (nextOpen && muhurthamDates.length === 0) {
+                      setMuhurthamLoading(true);
+                      try {
+                        const r = await fetch(`${API_BASE}/api/muhurtham`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            category: muhurthamCat,
+                            user_nak_idx: jathagam?.nakshatram?.idx ?? null,
+                            tz_offset: profile.tz,
+                            lang,
+                          }),
+                        });
+                        const data = await r.json();
+                        setMuhurthamDates(data.dates || []);
+                      } catch {
+                        // ignore
+                      } finally {
+                        setMuhurthamLoading(false);
+                      }
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#D4AF37]/20 text-[var(--accent-gold)] text-xs font-bold shrink-0"
+                >
+                  {muhurthamOpen ? (lang === 'en' ? 'Hide' : 'மூடு') : lang === 'en' ? 'View Dates' : 'நாட்கள் பார்'}
+                </button>
+              </div>
+
+              {muhurthamOpen && (
+                <div className="space-y-2.5 pt-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        ['all', lang === 'en' ? 'All' : 'அனைத்தும்'],
+                        ['marriage', lang === 'en' ? 'Marriage' : 'திருமணம்'],
+                        ['housewarming', lang === 'en' ? 'Housewarming' : 'கிரஹப்பிரவேசம்'],
+                        ['business', lang === 'en' ? 'Business / Vehicle' : 'தொழில் / வாகனம்'],
+                      ] as const
+                    ).map(([catKey, catLabel]) => (
+                      <button
+                        key={catKey}
+                        type="button"
+                        onClick={async () => {
+                          setMuhurthamCat(catKey);
+                          setMuhurthamLoading(true);
+                          try {
+                            const r = await fetch(`${API_BASE}/api/muhurtham`, {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                category: catKey,
+                                user_nak_idx: jathagam?.nakshatram?.idx ?? null,
+                                tz_offset: profile.tz,
+                                lang,
+                              }),
+                            });
+                            const data = await r.json();
+                            setMuhurthamDates(data.dates || []);
+                          } catch {
+                            // ignore
+                          } finally {
+                            setMuhurthamLoading(false);
+                          }
+                        }}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
+                          muhurthamCat === catKey
+                            ? 'bg-[#D4AF37] text-[#0B0F19] border-[#D4AF37]'
+                            : 'cosmic-card-alt text-[var(--text-muted)] border-[var(--text-primary)]/15'
+                        }`}
+                      >
+                        {catLabel}
+                      </button>
+                    ))}
+                  </div>
+
+                  {muhurthamLoading ? (
+                    <p className="text-xs text-[var(--text-muted)] py-2">Calculating auspicious dates...</p>
+                  ) : muhurthamDates.length === 0 ? (
+                    <p className="text-xs text-[var(--text-muted)] py-2">
+                      No dates matched in this 35-day window. Try "All" or "Business".
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                      {muhurthamDates.map((d) => (
+                        <div
+                          key={d.date}
+                          className="p-2.5 rounded-xl cosmic-card-alt border border-[var(--text-primary)]/10 flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div>
+                            <p className="font-bold text-[var(--text-primary)]">
+                              {d.date} · {d.weekday}
+                            </p>
+                            <p className="text-[11px] text-[var(--text-muted)]">
+                              {d.paksha} {d.thithi} · {d.nakshatram}
+                            </p>
+                            <p className="text-[11px] text-[var(--accent-gold)] mt-0.5">⏰ {d.nalla_neram}</p>
+                          </div>
+                          {d.tara_match && (
+                            <span className="shrink-0 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">
+                              ★ {lang === 'en' ? 'Tara Match' : 'உங்களுக்கு நன்று'}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+
             {/* Daily Planetary Positions (4x4 South Indian Gocharam Chart) */}
             {panchangam?.daily_grahas && (
               <section className="cosmic-card rounded-2xl p-4 space-y-2.5">
@@ -1360,141 +1495,6 @@ export function App() {
                 )}
               </section>
             )}
-
-            {/* Subha Muhurtham / Nalla Naal Finder */}
-            <section className="cosmic-card rounded-2xl p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-bold text-[var(--accent-gold)] flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4" />
-                    <span>
-                      {lang === 'en'
-                        ? 'Subha Muhurtham Finder (Next 35 Days)'
-                        : lang === 'tanglish'
-                        ? 'Subha Muhurtham / Nalla Naal Finder'
-                        : 'சுப முகூர்த்த நாட்கள் (அடுத்த 35 நாட்கள்)'}
-                    </span>
-                  </h2>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    {lang === 'en'
-                      ? 'Auspicious Valarpirai & Tara Balam matched dates'
-                      : 'வளர்பிறை திதி + நட்சத்திரம் + உங்கள் தாரா பலம் பொருந்திய நாட்கள்'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const nextOpen = !muhurthamOpen;
-                    setMuhurthamOpen(nextOpen);
-                    if (nextOpen && muhurthamDates.length === 0) {
-                      setMuhurthamLoading(true);
-                      try {
-                        const r = await fetch(`${API_BASE}/api/muhurtham`, {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({
-                            category: muhurthamCat,
-                            user_nak_idx: jathagam?.nakshatram?.idx ?? null,
-                            tz_offset: profile.tz,
-                            lang,
-                          }),
-                        });
-                        const data = await r.json();
-                        setMuhurthamDates(data.dates || []);
-                      } catch {
-                        // ignore
-                      } finally {
-                        setMuhurthamLoading(false);
-                      }
-                    }
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-[#D4AF37]/20 text-[var(--accent-gold)] text-xs font-bold shrink-0"
-                >
-                  {muhurthamOpen ? (lang === 'en' ? 'Hide' : 'மூடு') : lang === 'en' ? 'View Dates' : 'நாட்கள் பார்'}
-                </button>
-              </div>
-
-              {muhurthamOpen && (
-                <div className="space-y-2.5 pt-1">
-                  <div className="flex flex-wrap gap-1.5">
-                    {(
-                      [
-                        ['all', lang === 'en' ? 'All' : 'அனைத்தும்'],
-                        ['marriage', lang === 'en' ? 'Marriage' : 'திருமணம்'],
-                        ['housewarming', lang === 'en' ? 'Housewarming' : 'கிரஹப்பிரவேசம்'],
-                        ['business', lang === 'en' ? 'Business / Vehicle' : 'தொழில் / வாகனம்'],
-                      ] as const
-                    ).map(([catKey, catLabel]) => (
-                      <button
-                        key={catKey}
-                        type="button"
-                        onClick={async () => {
-                          setMuhurthamCat(catKey);
-                          setMuhurthamLoading(true);
-                          try {
-                            const r = await fetch(`${API_BASE}/api/muhurtham`, {
-                              method: 'POST',
-                              headers: { 'Content-Type': 'application/json' },
-                              body: JSON.stringify({
-                                category: catKey,
-                                user_nak_idx: jathagam?.nakshatram?.idx ?? null,
-                                tz_offset: profile.tz,
-                                lang,
-                              }),
-                            });
-                            const data = await r.json();
-                            setMuhurthamDates(data.dates || []);
-                          } catch {
-                            // ignore
-                          } finally {
-                            setMuhurthamLoading(false);
-                          }
-                        }}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
-                          muhurthamCat === catKey
-                            ? 'bg-[#D4AF37] text-[#0B0F19] border-[#D4AF37]'
-                            : 'cosmic-card-alt text-[var(--text-muted)] border-[var(--text-primary)]/15'
-                        }`}
-                      >
-                        {catLabel}
-                      </button>
-                    ))}
-                  </div>
-
-                  {muhurthamLoading ? (
-                    <p className="text-xs text-[var(--text-muted)] py-2">Calculating auspicious dates...</p>
-                  ) : muhurthamDates.length === 0 ? (
-                    <p className="text-xs text-[var(--text-muted)] py-2">
-                      No dates matched in this 35-day window. Try "All" or "Business".
-                    </p>
-                  ) : (
-                    <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-                      {muhurthamDates.map((d) => (
-                        <div
-                          key={d.date}
-                          className="p-2.5 rounded-xl cosmic-card-alt border border-[var(--text-primary)]/10 flex items-center justify-between gap-2 text-xs"
-                        >
-                          <div>
-                            <p className="font-bold text-[var(--text-primary)]">
-                              {d.date} · {d.weekday}
-                            </p>
-                            <p className="text-[11px] text-[var(--text-muted)]">
-                              {d.paksha} {d.thithi} · {d.nakshatram}
-                            </p>
-                            <p className="text-[11px] text-[var(--accent-gold)] mt-0.5">⏰ {d.nalla_neram}</p>
-                          </div>
-                          {d.tara_match && (
-                            <span className="shrink-0 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">
-                              ★ {lang === 'en' ? 'Tara Match' : 'உங்களுக்கு நன்று'}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </section>
           </>
         )}
 
