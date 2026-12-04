@@ -8,3 +8,6 @@ frontend/dist/
 frontend/.env*
 .vercel
 .firebase
+*.jks
+*.keystore
+frontend/android/keystore.properties
