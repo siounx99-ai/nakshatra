@@ -10,7 +10,7 @@ android {
     namespace = "com.nakshatra.jothidam"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.nakshatra.jothidam"
+        applicationId "com.vexor.nakshatra"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
