@@ -1,11 +1,10 @@
 import { Capacitor } from '@capacitor/core';
 import { AdMob, BannerAdPosition, BannerAdSize } from '@capacitor-community/admob';
 
-// Google Official Android Test Unit IDs (replace with live Unit IDs before Play Store release)
+// Live AdMob Unit IDs (App ID: ca-app-pub-8615098159443378~5583814682)
 const ANDROID_BANNER_AD_ID =
-  import.meta.env.VITE_ADMOB_BANNER_ID || 'ca-app-pub-3940256099942544/6300978111';
-const ANDROID_INTERSTITIAL_AD_ID =
-  import.meta.env.VITE_ADMOB_INTERSTITIAL_ID || 'ca-app-pub-3940256099942544/1033173712';
+  import.meta.env.VITE_ADMOB_BANNER_ID || 'ca-app-pub-8615098159443378/6865765901';
+const ANDROID_INTERSTITIAL_AD_ID = import.meta.env.VITE_ADMOB_INTERSTITIAL_ID || '';
 
 const INITIAL_GRACE_MS = 60_000; // Wait at least 60s after launch before first interstitial
 const COOLDOWN_MS = 180_000; // Minimum 3-minute gap between interstitials
@@ -19,7 +18,7 @@ let lastInterstitialTs = 0;
 let sessionInterstitialCount = 0;
 
 export async function prepareInterstitialAd(): Promise<void> {
-  if (!Capacitor.isNativePlatform() || interstitialReady || preparingInterstitial) return;
+  if (!ANDROID_INTERSTITIAL_AD_ID || !Capacitor.isNativePlatform() || interstitialReady || preparingInterstitial) return;
   preparingInterstitial = true;
   try {
     await AdMob.prepareInterstitial({
@@ -35,7 +34,7 @@ export async function prepareInterstitialAd(): Promise<void> {
 }
 
 export async function maybeShowInterstitialAd(): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return;
+  if (!ANDROID_INTERSTITIAL_AD_ID || !Capacitor.isNativePlatform()) return;
   const now = Date.now();
   if (now - appStartTs < INITIAL_GRACE_MS) return;
   if (sessionInterstitialCount >= MAX_PER_SESSION) return;
