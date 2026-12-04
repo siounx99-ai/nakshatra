@@ -22,7 +22,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { initAndShowBannerAd } from './admob';
+import { initAndShowBannerAd, maybeShowInterstitialAd } from './admob';
 import { scheduleDailyJothidamAlerts } from './notifications';
 import { exportJathagamPdf } from './utils/jathagamPdf';
 import { CityPicker } from './components/CityPicker';
@@ -511,6 +511,7 @@ export function App() {
       }
       const data: PoruthamResponse = await res.json();
       setPorutham(data);
+      void maybeShowInterstitialAd();
     } catch {
       setPoruthamErr('Connection error');
     }
@@ -1258,6 +1259,7 @@ export function App() {
                         });
                         const data = await r.json();
                         setMuhurthamDates(data.dates || []);
+                        void maybeShowInterstitialAd();
                       } catch {
                         // ignore
                       } finally {
@@ -1599,7 +1601,10 @@ export function App() {
                         {copiedCode ? 'Copied!' : t.copyCode}
                       </button>
                       <button
-                        onClick={() => exportJathagamPdf(profile, jathagam, lang)}
+                        onClick={() => {
+                          exportJathagamPdf(profile, jathagam, lang);
+                          void maybeShowInterstitialAd();
+                        }}
                         title="Download / Print Jathagam PDF"
                         className="px-2.5 py-1.5 rounded-lg bg-[#D4AF37]/20 text-[var(--accent-gold)] text-xs font-semibold flex items-center gap-1"
                       >
