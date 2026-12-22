@@ -23,6 +23,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { initAndShowBannerAd, maybeShowInterstitialAd } from './admob';
+import { trackEvent } from './analytics';
 import { scheduleDailyJothidamAlerts } from './notifications';
 import { exportJathagamPdf } from './utils/jathagamPdf';
 import { CityPicker } from './components/CityPicker';
@@ -465,6 +466,7 @@ export function App() {
   };
 
   const handleCalculateJathagam = () => {
+    trackEvent('jathagam_calculated');
     fetchCoreData(profile, lang);
   };
 
@@ -511,6 +513,7 @@ export function App() {
       }
       const data: PoruthamResponse = await res.json();
       setPorutham(data);
+      trackEvent('porutham_checked');
       void maybeShowInterstitialAd();
     } catch {
       setPoruthamErr('Connection error');
@@ -645,8 +648,19 @@ export function App() {
     }
   };
 
+  useEffect(() => {
+    if (isOnboarded) {
+      trackEvent('tab_view', { tab_name: tab });
+    }
+  }, [tab, isOnboarded]);
+
+  const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.vexor.nakshatra';
   const shareWhatsApp = (text: string) => {
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    trackEvent('whatsapp_share');
+    const finalMsg = text.includes('play.google.com')
+      ? text
+      : `${text}\n\n📲 Download Nakshatra App: ${PLAY_STORE_URL}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(finalMsg)}`, '_blank');
   };
 
   const formatCode = (c?: string) => (c && c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c || '----');
@@ -1259,6 +1273,7 @@ export function App() {
                         });
                         const data = await r.json();
                         setMuhurthamDates(data.dates || []);
+                        trackEvent('muhurtham_viewed', { category: muhurthamCat });
                         void maybeShowInterstitialAd();
                       } catch {
                         // ignore
@@ -1602,6 +1617,7 @@ export function App() {
                       </button>
                       <button
                         onClick={() => {
+                          trackEvent('pdf_exported');
                           exportJathagamPdf(profile, jathagam, lang);
                           void maybeShowInterstitialAd();
                         }}
